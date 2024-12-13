@@ -1,10 +1,7 @@
 package com.dronecommands;
 
 import android.content.pm.PackageManager;
-import android.media.MediaRecorder;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,10 +14,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
 import android.Manifest;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.HashMap;
 
 public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
