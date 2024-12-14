@@ -9,7 +9,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -69,7 +68,6 @@ public class Gladia {
             if (connection == null) {
                 return null;
             }
-            BufferedInputStream inputBuffer = null;
             try {
                 responseCode = connection.getResponseCode();
             } catch (SocketException e) {
@@ -122,7 +120,7 @@ public class Gladia {
         }
     }
 
-    private class TranscribeResponse {
+    private static class TranscribeResponse {
         public String id;
         public String resultUrl;
     }
@@ -143,7 +141,7 @@ public class Gladia {
             Log.e("Transcribe", "Cannot get output buffer", e);
         }
 
-        int responseCode = 0;
+        int responseCode;
         try {
             responseCode = connection.getResponseCode();
         } catch (IOException e) {
