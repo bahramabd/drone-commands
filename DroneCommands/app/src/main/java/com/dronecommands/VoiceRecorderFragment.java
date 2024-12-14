@@ -18,6 +18,7 @@ import android.Manifest;
 public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
     VoiceRecorder recorder;
+    Gladia gladia;
 
     private static class Permissions {
         public boolean audio = false;
@@ -30,6 +31,7 @@ public class VoiceRecorderFragment extends Fragment {
         _mainActivity = mainActivity;
         recorder = new VoiceRecorder(mainActivity);
         permissions = new Permissions();
+        gladia = new Gladia();
     }
 
     @Override
@@ -59,7 +61,12 @@ public class VoiceRecorderFragment extends Fragment {
     }
 
     private void stopRecording() {
-        recorder.stopRecording();
+        var file = recorder.stopRecording();
+        if (file != null) {
+            gladia.send(file, (String transcription) -> {
+//                var result = file.delete();
+            });
+        }
     }
 
     @Override

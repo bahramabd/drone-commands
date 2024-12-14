@@ -6,23 +6,28 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class VoiceRecorder {
     final private MediaRecorder mRecorder;
     private boolean mIsRecording = false;
+    private File mOutputFile = null;
+    final private Executor mExecutor;
 
     VoiceRecorder(Context context) {
         mRecorder = new MediaRecorder(context);
+        mExecutor = Executors.newFixedThreadPool(8);
     }
     
-    public void startRecording(File directory) {
+    private void startRecordingTask(File directory) {
         try {
-            var file = File.createTempFile("recording", ".ogg", directory);
-            Log.d("CREATION", "Writing audio to " + file.getPath());
+            mOutputFile = File.createTempFile("recording", ".ogg", directory);
+            Log.d("CREATION", "Writing audio to " + mOutputFile.getPath());
             mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
             mRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
-            mRecorder.setOutputFile(file);
-            mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+            mRecorder.setOutputFile(mOutputFile);
+            mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
             mRecorder.prepare();
         } catch (IOException e) {
             Log.e("CREATION", "Error in preparation", e);
@@ -39,13 +44,23 @@ public class VoiceRecorder {
         }
     }
 
-    public void stopRecording() {
+    public void startRecording(File directory) {
+        mOutputFile = null;
+        mExecutor.execute(() -> startRecordingTask(directory));
+    }
+
+    private File stopRecordingTask() {
         if (!mIsRecording) {
-            return;
+            return null;
         }
         mRecorder.stop();
         mIsRecording = false;
         Log.d("RECORDING", "Stopped recording");
+        return mOutputFile;
+    }
+
+    public File stopRecording() {
+        return stopRecordingTask();
     }
 
     public void release() {
