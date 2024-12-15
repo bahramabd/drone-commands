@@ -14,9 +14,11 @@ import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
 import android.Manifest;
+import android.widget.TextView;
 
 public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
+    private @Nullable View mView = null;
     VoiceRecorder recorder;
     Gladia gladia;
 
@@ -65,12 +67,19 @@ public class VoiceRecorderFragment extends Fragment {
         if (file != null) {
             gladia.send(file, (String transcription) -> {
 //                var result = file.delete();
+                _mainActivity.runOnUiThread(() -> {
+                    if(mView != null) {
+                        final var textView = (TextView) mView.findViewById(R.id.transcription_text);
+                        textView.setText(transcription);
+                    }
+                });
             });
         }
     }
 
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable Bundle savedInstanceState) {
+        mView = view;
         super.onViewCreated(view, savedInstanceState);
         final var recordButton = view.findViewById(R.id.recording_start_button);
         final var stopButton = view.findViewById(R.id.recording_stop_button);
