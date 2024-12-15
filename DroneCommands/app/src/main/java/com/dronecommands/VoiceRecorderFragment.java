@@ -22,7 +22,7 @@ public class VoiceRecorderFragment extends Fragment {
 
     private static class Permissions {
         public boolean audio = false;
-        public boolean storage = false;
+//        public boolean storage = false;
     }
 
     final Permissions permissions;
@@ -76,12 +76,8 @@ public class VoiceRecorderFragment extends Fragment {
         final var stopButton = view.findViewById(R.id.recording_stop_button);
 
         Log.d("CREATION", "Hello, View!");
-        recordButton.setOnClickListener(v -> {
-            startRecording();
-        });
-        stopButton.setOnClickListener(v -> {
-            stopRecording();
-        });
+        recordButton.setOnClickListener(v -> startRecording());
+        stopButton.setOnClickListener(v -> stopRecording());
     }
 
     @Override
