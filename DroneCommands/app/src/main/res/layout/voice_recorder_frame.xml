@@ -21,7 +21,6 @@
         android:id="@+id/transcription_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Deneme deneme 1 2 3"
         android:gravity="center_horizontal"
     />
 
