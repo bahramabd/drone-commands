@@ -29,7 +29,7 @@ public class RawRecorder {
     final private Context mContext;
 
     static final private int SAMPLE_RATE = 44100;
-    static final private int CHANNELS = AudioFormat.CHANNEL_IN_STEREO;
+    static final private int CHANNELS = AudioFormat.CHANNEL_IN_MONO;
     static final private int AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT;
     static final private int BUFFER_SIZE = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNELS, AUDIO_FORMAT);
 

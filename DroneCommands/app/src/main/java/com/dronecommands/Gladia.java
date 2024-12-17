@@ -13,7 +13,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-public class Gladia {
+public class Gladia implements AudioModel {
     private static class TranscribeResponse {
         public String id;
         public String resultUrl;
@@ -27,34 +27,34 @@ public class Gladia {
         final var boundary = "===" + System.currentTimeMillis() + "===";
         return new JSONObject(
                 new HttpRequest("https://api.gladia.io/v2/upload", "POST")
-                .set("Content-Type", String.format("multipart/form-data;boundary=%s", boundary))
-                .set("Accept", "application/json")
-                .set("x-gladia-key", mApiKey)
-                .connect()
-                .upload("audio", file, boundary)
-                .getResponse()
-                .data
+                        .set("Content-Type", String.format("multipart/form-data;boundary=%s", boundary))
+                        .set("Accept", "application/json")
+                        .set("x-gladia-key", mApiKey)
+                        .connect()
+                        .upload("audio", file, boundary)
+                        .getResponse()
+                        .data
         ).getString("audio_url");
     }
 
     private TranscribeResponse initiateTranscription(String audioUrl)
             throws IOException, JSONException, RuntimeException {
         final var response =
-        new JSONObject(
-                new HttpRequest("https://api.gladia.io/v2/pre-recorded", "POST")
-                .set("Content-Type", "application/json")
-                .set("Accept", "application/json")
-                .set("x-gladia-key", mApiKey)
-                .connect()
-                .uploadJson(new JSONObject(String.format(
-                        "{" +
-                                "\"audio_url\": \"%s\"," +
-                                "\"detect_language\": false," +
-                                "\"language\": \"tr\"" +
-                        "}", audioUrl)))
-                .getSuccessfulResponse()
-                .data
-        );
+                new JSONObject(
+                        new HttpRequest("https://api.gladia.io/v2/pre-recorded", "POST")
+                                .set("Content-Type", "application/json")
+                                .set("Accept", "application/json")
+                                .set("x-gladia-key", mApiKey)
+                                .connect()
+                                .uploadJson(new JSONObject(String.format(
+                                        "{" +
+                                                "\"audio_url\": \"%s\"," +
+                                                "\"detect_language\": false," +
+                                                "\"language\": \"tr\"" +
+                                                "}", audioUrl)))
+                                .getSuccessfulResponse()
+                                .data
+                );
 
         final var ret = new TranscribeResponse();
         ret.id = response.getString("id");
@@ -63,17 +63,17 @@ public class Gladia {
     }
 
     private String getTranscription(String url)
-        throws IOException, JSONException, RuntimeException {
+            throws IOException, JSONException, RuntimeException {
         final var response =
                 new JSONObject(
                         new HttpRequest(url, "GET")
-                        .set("Accept", "application/json")
-                        .set("x-gladia-key", mApiKey)
-                        .connect()
-                        .getResponse()
-                        .data
+                                .set("Accept", "application/json")
+                                .set("x-gladia-key", mApiKey)
+                                .connect()
+                                .getResponse()
+                                .data
                 );
-        if(!response.getString("status").equals("done")) {
+        if (!response.getString("status").equals("done")) {
             return null;
         } else {
             return response
@@ -83,8 +83,8 @@ public class Gladia {
         }
     }
 
-    private void sendTask(@NonNull File file, Consumer<String> transcriptCallback)
-    throws IOException, JSONException, RuntimeException {
+    private void sendTask(File file, Consumer<String> transcriptCallback)
+            throws IOException, JSONException, RuntimeException {
         var audioUrl = uploadFile(file);
         var result = initiateTranscription(audioUrl);
         String transcription = null;
@@ -95,13 +95,19 @@ public class Gladia {
         Log.d("Transcribe", "Transcribed: " + "\"" + transcription + "\"");
     }
 
-    public void send(@NonNull File file, Consumer<String> transcriptCallback) {
+    @Override
+    public void send(File file, Consumer<String> transcriptCallback) {
         mExecutor.execute(() -> {
             try {
                 sendTask(file, transcriptCallback);
-            } catch(Exception e) {
+            } catch (Exception e) {
                 Log.e("Gladia", "Error in send task", e);
             }
         });
+    }
+
+    @Override
+    public void destroy() {
+        
     }
 }

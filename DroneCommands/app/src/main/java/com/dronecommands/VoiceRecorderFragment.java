@@ -20,7 +20,7 @@ public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
     private @Nullable View mView = null;
     RawRecorder recorder;
-    Gladia gladia;
+    AudioModel mModel;
 
     private static class Permissions {
         public boolean audio = false;
@@ -33,7 +33,7 @@ public class VoiceRecorderFragment extends Fragment {
         _mainActivity = mainActivity;
         recorder = new RawRecorder(mainActivity);
         permissions = new Permissions();
-        gladia = new Gladia();
+        mModel = new Vosk(mainActivity);
     }
 
     @Override
@@ -64,9 +64,9 @@ public class VoiceRecorderFragment extends Fragment {
 
     private void stopRecording() {
         var file = recorder.stopRecording();
-        /*
+
         if (file != null) {
-            gladia.send(file, (String transcription) -> {
+            mModel.send(file, (String transcription) -> {
 //                var result = file.delete();
                 _mainActivity.runOnUiThread(() -> {
                     if (mView != null) {
@@ -76,7 +76,7 @@ public class VoiceRecorderFragment extends Fragment {
                 });
             });
 
-    }*/
+        }
     }
 
     @Override
@@ -95,11 +95,13 @@ public class VoiceRecorderFragment extends Fragment {
     public void onStop() {
         super.onStop();
         recorder.stopRecording();
+        mModel.destroy();
     }
 
     @Override
     public void onPause() {
         super.onPause();
         recorder.stopRecording();
+        mModel.destroy();
     }
 }
