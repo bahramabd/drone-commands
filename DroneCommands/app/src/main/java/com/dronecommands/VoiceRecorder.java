@@ -19,7 +19,7 @@ public class VoiceRecorder {
         mRecorder = new MediaRecorder(context);
         mExecutor = Executors.newFixedThreadPool(8);
     }
-    
+
     private void startRecordingTask(File directory) {
         try {
             mOutputFile = File.createTempFile("recording", ".ogg", directory);
@@ -28,6 +28,7 @@ public class VoiceRecorder {
             mRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
             mRecorder.setOutputFile(mOutputFile);
             mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            mRecorder.setAudioSamplingRate(16000);
             mRecorder.prepare();
         } catch (IOException e) {
             Log.e("CREATION", "Error in preparation", e);

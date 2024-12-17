@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "DroneCommands"
-include ':app'
+include ':models', ':app'

@@ -19,7 +19,7 @@ import android.widget.TextView;
 public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
     private @Nullable View mView = null;
-    VoiceRecorder recorder;
+    RawRecorder recorder;
     Gladia gladia;
 
     private static class Permissions {
@@ -31,7 +31,7 @@ public class VoiceRecorderFragment extends Fragment {
 
     VoiceRecorderFragment(AppCompatActivity mainActivity) {
         _mainActivity = mainActivity;
-        recorder = new VoiceRecorder(mainActivity);
+        recorder = new RawRecorder(mainActivity);
         permissions = new Permissions();
         gladia = new Gladia();
     }
@@ -64,17 +64,19 @@ public class VoiceRecorderFragment extends Fragment {
 
     private void stopRecording() {
         var file = recorder.stopRecording();
+        /*
         if (file != null) {
             gladia.send(file, (String transcription) -> {
 //                var result = file.delete();
                 _mainActivity.runOnUiThread(() -> {
-                    if(mView != null) {
+                    if (mView != null) {
                         final var textView = (TextView) mView.findViewById(R.id.transcription_text);
                         textView.setText(transcription);
                     }
                 });
             });
-        }
+
+    }*/
     }
 
     @Override
@@ -92,12 +94,12 @@ public class VoiceRecorderFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
-        recorder.release();
+        recorder.stopRecording();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        recorder.release();
+        recorder.stopRecording();
     }
 }
