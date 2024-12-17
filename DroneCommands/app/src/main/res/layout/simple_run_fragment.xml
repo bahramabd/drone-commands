@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <Button
+        android:id="@+id/btn_connect"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Connect"
+        android:layout_marginTop="16dp"
+        android:background="#00AF50" />
+
+    <Button
+        android:id="@+id/btn_take_off"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Take Off"
+        android:layout_marginTop="16dp"
+        android:background="#00AF50"/>
+
+    <Button
+        android:id="@+id/btn_clockwise"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Clockwise"
+        android:layout_marginTop="16dp"
+        android:background="#00AF50"/>
+
+    <Button
+        android:id="@+id/btn_land"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Land"
+        android:layout_marginTop="16dp"
+        android:background="#00AF50"/>
+
+    <Button
+        android:id="@+id/btn_battery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Check Battery"
+        android:layout_marginTop="16dp"
+        android:background="#00AF50"/>
+
+    <TextView
+        android:id="@+id/txt_battery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Battery: --"
+        android:textSize="16sp"
+        android:background="#00AF50"/>
+</LinearLayout>
