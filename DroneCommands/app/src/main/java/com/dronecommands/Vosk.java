@@ -43,7 +43,7 @@ public class Vosk implements AudioModel {
     }
 
     private void sendTask(File file, Consumer<String> transcriptionCallback) throws IOException, JSONException {
-        var rec = new Recognizer(mModel, 44100.0f, "[\"hello\", \"world\", \"[unk]\"]");
+        var rec = new Recognizer(mModel, 44100.0f);
         try (var inputStream = new FileInputStream(file)) {
             if (rec.acceptWaveForm(inputStream.readAllBytes(), (int) file.length())) {
                 transcriptionCallback.accept(new JSONObject(rec.getResult()).getString("text"));

@@ -23,7 +23,7 @@
             android:id="@+id/voice_recorder_frame"
             android:name="Voice Recorder Frame"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content " />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
