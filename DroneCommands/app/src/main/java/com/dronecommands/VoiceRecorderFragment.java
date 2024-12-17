@@ -95,13 +95,11 @@ public class VoiceRecorderFragment extends Fragment {
     public void onStop() {
         super.onStop();
         recorder.stopRecording();
-        mModel.destroy();
     }
 
     @Override
     public void onPause() {
         super.onPause();
         recorder.stopRecording();
-        mModel.destroy();
     }
 }
