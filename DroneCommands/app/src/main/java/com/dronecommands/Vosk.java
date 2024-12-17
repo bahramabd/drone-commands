@@ -7,7 +7,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.vosk.Model;
 import org.vosk.Recognizer;
-import org.vosk.SpeakerModel;
 import org.vosk.android.RecognitionListener;
 import org.vosk.android.SpeechStreamService;
 import org.vosk.android.StorageService;
@@ -23,8 +22,6 @@ public class Vosk implements AudioModel {
     private final Context mContext;
     private Model mModel = null;
     final private Executor mExecutor = Executors.newFixedThreadPool(8);
-    private SpeechStreamService mSpeechStreamService = null;
-    private RecognitionCallback mRecognitionListener = null;
 
     Vosk(Context context) {
         mContext = context;
@@ -62,11 +59,6 @@ public class Vosk implements AudioModel {
                 Log.e("Vosk", "Error in send task", e);
             }
         });
-    }
-
-    @Override
-    public void destroy() {
-        mSpeechStreamService.stop();
     }
 
     static private class RecognitionCallback implements RecognitionListener {

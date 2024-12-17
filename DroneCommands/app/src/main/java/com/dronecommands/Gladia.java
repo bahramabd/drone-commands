@@ -105,9 +105,4 @@ public class Gladia implements AudioModel {
             }
         });
     }
-
-    @Override
-    public void destroy() {
-        
-    }
 }
