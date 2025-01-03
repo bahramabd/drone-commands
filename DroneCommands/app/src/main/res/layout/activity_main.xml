@@ -14,16 +14,16 @@
         android:orientation="vertical">
 
         <FrameLayout
-            android:id="@+id/drone_frame"
-            android:name="Drone Frame"
+            android:id="@+id/voice_recorder_frame"
+            android:name="Voice Recorder Frame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <FrameLayout
-            android:id="@+id/voice_recorder_frame"
-            android:name="Voice Recorder Frame"
+            android:id="@+id/controls_frame"
+            android:name="Drone Frame"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content " />
+            android:layout_height="wrap_content" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

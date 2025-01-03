@@ -24,8 +24,8 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             getSupportFragmentManager()
                     .beginTransaction()
+                    .add(R.id.controls_frame, new Controls())
                     .add(R.id.voice_recorder_frame, new VoiceRecorderFragment(this))
-                    .add(R.id.drone_frame, new SimpleRunFragment())
                     .commit();
         }
     }

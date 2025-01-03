@@ -9,9 +9,11 @@ appcompat = "1.7.0"
 material = "1.10.0"
 activity = "1.8.0"
 constraintlayout = "2.2.0"
+netJna = "5.13.0"
 voskAndroid = "0.3.47"
 
 [libraries]
+jna = { module = "net.java.dev.jna:jna", version.ref = "netJna" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
