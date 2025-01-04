@@ -13,6 +13,13 @@
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
+        <Button
+            android:id="@+id/settings_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            />
+
         <FrameLayout
             android:id="@+id/voice_recorder_frame"
             android:name="Voice Recorder Frame"
