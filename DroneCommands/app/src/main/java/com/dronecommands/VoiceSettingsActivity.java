@@ -20,5 +20,7 @@ public class VoiceSettingsActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        SettingsManager.Instance.addAllSettings(findViewById(R.id.voice_settings_list), this);
     }
 }
