@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
@@ -22,34 +23,42 @@ public enum SettingsManager {
     }
 
     public static class Setting {
+        String name;
         String description;
         Class<?> option;
         int value;
 
-        public Setting(String description, Enum<?> value) {
+        public Setting() {
+        }
+
+        public Setting(String name, String description, Enum<?> value) {
+            this.name = name;
             this.description = description;
             this.option = value.getClass();
             this.value = value.ordinal();
         }
     }
 
-    final Map<String, Map<String, Setting>> settings = Map.of(
-            "Voice",
-            Map.of("Voice Model", new Setting(
-                            "The model to be used to recognize the voice of the user",
-                            VoiceRecorder.VoiceModel.Vosk
-                    ),
-                    "Language", new Setting(
-                            "The language to be used in the model",
-                            VoiceRecorder.VoiceLanguage.Turkish
-                    )
-            )
-    );
+    public static final class Settings {
+        public static final class Voice {
+            public static final Setting Model = new Setting(
+                    "Model",
+                    "The model to be used to recognize the voice of the user",
+                    VoiceRecorder.VoiceModel.Vosk
+            );
+            public static final Setting Language = new Setting(
+                    "Language",
+                    "The language to be recognized",
+                    VoiceRecorder.VoiceLanguage.Turkish
+            );
+        }
+    }
 
-    public void addAllSettings(String setting_page_name, LinearLayout container, Context context, Map<String, Consumer<Object>> selection_callbacks) {
-        var setting_page = settings.get(setting_page_name);
-        for (var setting_name : getSortedKeys(setting_page)) {
-            var setting = setting_page.get(setting_name);
+    public void addAllSettings(Class<?> setting_page, LinearLayout container, Context context, Map<String, Consumer<Object>> selection_callbacks)
+            throws IllegalAccessException {
+        var fields = setting_page.getDeclaredFields();
+        for (var setting_field : fields) {
+            var setting = (Setting) setting_field.get(null);
             var line = new LinearLayout(context);
             container.addView(line);
             line.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;
@@ -67,7 +76,7 @@ public enum SettingsManager {
             name_desc_container.addView(name);
             name.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;
             name.getLayoutParams().height = LinearLayout.LayoutParams.WRAP_CONTENT;
-            name.setText(setting_name);
+            name.setText(setting.name);
             name.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
 
             var desc = new TextView(context);
@@ -77,7 +86,7 @@ public enum SettingsManager {
             desc.setText(setting.description);
             desc.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
 
-            var spinner = getMultipleChoiceSpinner(setting, context, selection_callbacks.get(setting_name));
+            var spinner = getMultipleChoiceSpinner(setting, context, selection_callbacks.get(setting.name));
             line.addView(spinner);
             spinner.getLayoutParams().width = 0;
             spinner.getLayoutParams().height = LinearLayout.LayoutParams.MATCH_PARENT;
@@ -129,11 +138,5 @@ public enum SettingsManager {
                 }
         );
         return box;
-    }
-
-    private String[] getSortedKeys(Map<String, ?> dict) {
-        var ret = dict.keySet().toArray(new String[0]);
-        Arrays.sort(ret);
-        return ret;
     }
 }

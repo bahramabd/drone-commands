@@ -25,7 +25,17 @@ public enum VoiceRecorder {
     }
 
     public enum VoiceLanguage {
-        Turkish, English, Russian;
+        Turkish("tr"), English("en"), Russian("ru");
+
+        final private String code;
+
+        VoiceLanguage(String code) {
+            this.code = code;
+        }
+
+        String getCode() {
+            return code;
+        }
     }
 
     public void changeModel(Object _new_model) {

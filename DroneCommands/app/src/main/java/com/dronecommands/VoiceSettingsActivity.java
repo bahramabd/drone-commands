@@ -23,12 +23,16 @@ public class VoiceSettingsActivity extends AppCompatActivity {
             return insets;
         });
 
-        SettingsManager.Instance.addAllSettings(
-                "Voice",
-                findViewById(R.id.voice_settings_list),
-                this,
-                Map.of(
-                        "Voice Model", VoiceRecorder.Instance::changeModel
-                ));
+        try {
+            SettingsManager.Instance.addAllSettings(
+                    SettingsManager.Settings.Voice.class,
+                    findViewById(R.id.voice_settings_list),
+                    this,
+                    Map.of(
+                            "Voice Model", VoiceRecorder.Instance::changeModel
+                    ));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }
