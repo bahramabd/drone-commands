@@ -18,9 +18,6 @@ import android.widget.TextView;
 
 public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
-    private @Nullable View mView = null;
-    RawRecorder recorder;
-    AudioModel mModel;
 
     private static class Permissions {
         public boolean audio = false;
@@ -31,9 +28,7 @@ public class VoiceRecorderFragment extends Fragment {
 
     VoiceRecorderFragment(AppCompatActivity mainActivity) {
         _mainActivity = mainActivity;
-        recorder = new RawRecorder(mainActivity);
         permissions = new Permissions();
-        mModel = new Vosk(mainActivity);
     }
 
     @Override
@@ -50,7 +45,7 @@ public class VoiceRecorderFragment extends Fragment {
     }
 
     private void startRecording() {
-        permissions.audio = ActivityCompat.checkSelfPermission(_mainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        permissions.audio = ActivityCompat.checkSelfPermission(_mainActivity, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
         if (!permissions.audio) {
             ActivityCompat.requestPermissions(_mainActivity, new String[]{Manifest.permission.RECORD_AUDIO}, 0);
         }
@@ -59,32 +54,19 @@ public class VoiceRecorderFragment extends Fragment {
             return;
         }
 
-        recorder.startRecording(_mainActivity.getCacheDir());
+        VoiceRecorder.Instance.startRecording();
     }
 
     private void stopRecording() {
-        var file = recorder.stopRecording();
-
-        if (file != null) {
-            mModel.send(file, (String transcription) -> {
-//                var result = file.delete();
-                _mainActivity.runOnUiThread(() -> {
-                    if (mView != null) {
-                        final var textView = (TextView) mView.findViewById(R.id.transcription_text);
-                        textView.setText(transcription);
-                    }
-                });
-            });
-
-        }
+        VoiceRecorder.Instance.stopRecording();
     }
 
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable Bundle savedInstanceState) {
-        mView = view;
         super.onViewCreated(view, savedInstanceState);
         final var recordButton = view.findViewById(R.id.recording_start_button);
         final var stopButton = view.findViewById(R.id.recording_stop_button);
+        VoiceRecorder.Instance.init();
 
         Log.d("CREATION", "Hello, View!");
         recordButton.setOnClickListener(v -> startRecording());
@@ -94,12 +76,12 @@ public class VoiceRecorderFragment extends Fragment {
     @Override
     public void onStop() {
         super.onStop();
-        recorder.stopRecording();
+        VoiceRecorder.Instance.stopRecording();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        recorder.stopRecording();
+        VoiceRecorder.Instance.stopRecording();
     }
 }

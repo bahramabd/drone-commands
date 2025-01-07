@@ -1,5 +1,6 @@
 package com.dronecommands;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -20,6 +21,8 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        
+        VoiceRecorder.Instance.context = this;
         
         var settings_button = findViewById(R.id.settings_button);
 
