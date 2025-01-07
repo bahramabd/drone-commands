@@ -67,11 +67,13 @@ public enum VoiceRecorder {
                 SettingsManager.Settings.Voice.Language.setValue(GladiaVoiceLanguage.Detect);
                 context.runOnUiThread(() -> SettingsManager.Instance.refreshSettings(SettingsManager.Settings.Voice.class));
                 model = gladia_model;
+                model.setLanguage("detect");
                 break;
             case Vosk:
                 SettingsManager.Settings.Voice.Language.setValue(VoskVoiceLanguage.English);
                 context.runOnUiThread(() -> SettingsManager.Instance.refreshSettings(SettingsManager.Settings.Voice.class));
                 model = vosk_model;
+                model.setLanguage("en");
                 break;
         }
     }
