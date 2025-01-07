@@ -110,6 +110,6 @@ public class Gladia implements AudioModel {
 
     @Override
     public void setLanguage(String language) {
-        this.language = language;
+        this.language = language.equals("detect") ? null : language;
     }
 }

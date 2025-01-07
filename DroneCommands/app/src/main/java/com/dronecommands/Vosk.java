@@ -13,8 +13,6 @@ import org.vosk.android.StorageService;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -40,7 +38,7 @@ public class Vosk implements AudioModel {
     }
 
     private void initModel() {
-        var active_language = SettingsManager.Settings.Voice.Language.<VoiceRecorder.VoiceLanguage>getValue().getCode();
+        var active_language = SettingsManager.Settings.Voice.Language.<VoiceRecorder.VoskVoiceLanguage>getValue().getCode();
         StorageService.unpack(mContext, "model-en-us", "model",
                 (model) -> {
                     models.english = model;

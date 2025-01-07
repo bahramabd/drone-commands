@@ -9,9 +9,8 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import java.lang.reflect.Field;
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -40,10 +39,17 @@ public enum SettingsManager {
         public <T> T getValue() {
             return (T) (option.getEnumConstants()[value]);
         }
+
+        public void setValue(Enum<?> value) {
+            this.option = value.getClass();
+            this.value = value.ordinal();
+        }
     }
 
     public static final class Settings {
         public static final class Voice {
+            public static WeakReference<Context> context;
+            public static WeakReference<LinearLayout> container;
             public static final Setting Model = new Setting(
                     "Model",
                     "The model to be used to recognize the voice of the user",
@@ -53,16 +59,36 @@ public enum SettingsManager {
             public static final Setting Language = new Setting(
                     "Language",
                     "The language to be recognized",
-                    VoiceRecorder.VoiceLanguage.Turkish,
+                    VoiceRecorder.VoskVoiceLanguage.English,
                     VoiceRecorder.Instance::setLanguage
             );
+        }
+    }
+
+    public void refreshSettings(Class<?> setting_page) {
+        try {
+            var ctx = ((WeakReference<Context>) setting_page.getField("context").get(null)).get();
+            var cont = ((WeakReference<LinearLayout>) setting_page.getField("container").get(null)).get();
+            addAllSettings(setting_page, cont, ctx);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
     public void addAllSettings(Class<?> setting_page, LinearLayout container, Context context)
             throws IllegalAccessException {
         var fields = setting_page.getDeclaredFields();
+        container.removeAllViews();
+        try {
+            setting_page.getField("context").set(null, new WeakReference<>(context));
+            setting_page.getField("container").set(null, new WeakReference<>(container));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         for (var setting_field : fields) {
+            if (!setting_field.getType().equals(Setting.class)) {
+                continue;
+            }
             var setting = (Setting) setting_field.get(null);
             var line = new LinearLayout(context);
             container.addView(line);
@@ -129,7 +155,11 @@ public enum SettingsManager {
                 new Spinner.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                        var old_value = setting.getValue();
                         var new_value = setting.option.getEnumConstants()[position];
+                        if(old_value.equals(new_value)) {
+                            return;
+                        }
                         setting.value = position;
                         if (setting.callback != null) {
                             setting.callback.accept(new_value);
