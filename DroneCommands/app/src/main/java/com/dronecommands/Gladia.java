@@ -39,6 +39,8 @@ public class Gladia implements AudioModel {
 
     private TranscribeResponse initiateTranscription(String audioUrl)
             throws IOException, JSONException, RuntimeException {
+        final var language = SettingsManager.Settings.Voice.Language.<VoiceRecorder.VoiceLanguage>getValue().getCode();
+        Log.d("Gladia", String.format("Language in use is %s", language));
         final var response =
                 new JSONObject(
                         new HttpRequest("https://api.gladia.io/v2/pre-recorded", "POST")
@@ -50,7 +52,7 @@ public class Gladia implements AudioModel {
                                         "{" +
                                                 "\"audio_url\": \"%s\"," +
                                                 "\"detect_language\": false," +
-                                                "\"language\": \"tr\"" +
+                                                "\"language\": \"" + language + "\"" +
                                                 "}", audioUrl)))
                                 .getSuccessfulResponse()
                                 .data

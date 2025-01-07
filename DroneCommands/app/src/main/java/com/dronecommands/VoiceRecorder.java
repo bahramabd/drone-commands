@@ -25,7 +25,7 @@ public enum VoiceRecorder {
     }
 
     public enum VoiceLanguage {
-        Turkish("tr"), English("en"), Russian("ru");
+        Turkish("tr"), English("en"), Russian("ru"), Japanese("ja");
 
         final private String code;
 
@@ -33,7 +33,7 @@ public enum VoiceRecorder {
             this.code = code;
         }
 
-        String getCode() {
+        public String getCode() {
             return code;
         }
     }

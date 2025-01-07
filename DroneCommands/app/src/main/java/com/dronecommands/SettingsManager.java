@@ -36,6 +36,10 @@ public enum SettingsManager {
             this.value = value.ordinal();
             this.callback = callback;
         }
+        
+        public<T> T getValue() {
+            return (T)(option.getEnumConstants()[value]);
+        }
     }
 
     public static final class Settings {
