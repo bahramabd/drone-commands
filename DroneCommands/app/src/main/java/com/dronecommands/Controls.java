@@ -86,7 +86,6 @@ public class Controls extends Fragment {
         });
         getBatteryButton.setOnClickListener(v -> control.getBatteryStatus(new Logger()));
         rotateButton.setOnClickListener(v -> control.rotateCW(90, new Logger()));
-        enableButtons();
     }
 
     @Override
