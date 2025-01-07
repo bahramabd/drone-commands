@@ -17,7 +17,7 @@ android {
     }
 }
 
-tasks.register('genUUID') {
+tasks.register('genUUID_en') {
     def uuid = UUID.randomUUID().toString()
     def outdir = file("$buildDir/generated/assets/model-en-us")
     def outfile = file("$outdir/uuid")
@@ -27,4 +27,37 @@ tasks.register('genUUID') {
     }
 }
 
-preBuild.dependsOn(genUUID)
+tasks.register('genUUID_tr') {
+    def uuid = UUID.randomUUID().toString()
+    def outdir = file("$buildDir/generated/assets/model-small-tr")
+    def outfile = file("$outdir/uuid")
+    doLast {
+        mkdir outdir
+        outfile.text = uuid
+    }
+}
+
+tasks.register('genUUID_ru') {
+    def uuid = UUID.randomUUID().toString()
+    def outdir = file("$buildDir/generated/assets/model-small-ru")
+    def outfile = file("$outdir/uuid")
+    doLast {
+        mkdir outdir
+        outfile.text = uuid
+    }
+}
+
+tasks.register('genUUID_ja') {
+    def uuid = UUID.randomUUID().toString()
+    def outdir = file("$buildDir/generated/assets/model-small-ja")
+    def outfile = file("$outdir/uuid")
+    doLast {
+        mkdir outdir
+        outfile.text = uuid
+    }
+}
+
+preBuild.dependsOn(genUUID_en)
+preBuild.dependsOn(genUUID_tr)
+preBuild.dependsOn(genUUID_ru)
+preBuild.dependsOn(genUUID_ja)

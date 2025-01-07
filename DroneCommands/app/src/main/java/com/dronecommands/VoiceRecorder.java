@@ -49,6 +49,10 @@ public enum VoiceRecorder {
                 break;
         }
     }
+    
+    public void setLanguage(Object _new_language) {
+        model.setLanguage(((VoiceLanguage)(_new_language)).getCode());
+    }
 
     public void init() {
         recorder = new RawRecorder(context);

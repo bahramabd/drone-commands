@@ -13,14 +13,26 @@ import org.vosk.android.StorageService;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public class Vosk implements AudioModel {
     private final Context mContext;
-    private Model mModel = null;
     final private Executor mExecutor = Executors.newFixedThreadPool(8);
+
+    private static final class Models {
+        public Model english;
+        public Model turkish;
+        public Model russian;
+        public Model japanese;
+    }
+
+    private static final Models models = new Models();
+
+    private static Model active_model;
 
     Vosk(Context context) {
         mContext = context;
@@ -28,18 +40,73 @@ public class Vosk implements AudioModel {
     }
 
     private void initModel() {
+        var active_language = SettingsManager.Settings.Voice.Language.<VoiceRecorder.VoiceLanguage>getValue().getCode();
         StorageService.unpack(mContext, "model-en-us", "model",
                 (model) -> {
-                    mModel = model;
+                    models.english = model;
+                    if (active_language.equals("en")) {
+                        active_model = model;
+                    }
                 },
                 (exception) -> {
-                    Log.e("Vosk", "Cannot initialize model", exception);
+                    Log.e("Vosk", "Cannot initialize English model", exception);
+                }
+        );
+        StorageService.unpack(mContext, "model-small-tr", "model",
+                (model) -> {
+                    models.turkish = model;
+                    if (active_language.equals("tr")) {
+                        active_model = model;
+                    }
+                },
+                (exception) -> {
+                    Log.e("Vosk", "Cannot initialize Turkish model", exception);
+                }
+        );
+        StorageService.unpack(mContext, "model-small-ru", "model",
+                (model) -> {
+                    models.russian = model;
+                    if (active_language.equals("ru")) {
+                        active_model = model;
+                    }
+                },
+                (exception) -> {
+                    Log.e("Vosk", "Cannot initialize Russian model", exception);
+                }
+        );
+        StorageService.unpack(mContext, "model-small-ja", "model",
+                (model) -> {
+                    models.japanese = model;
+                    if (active_language.equals("ja")) {
+                        active_model = model;
+                    }
+                },
+                (exception) -> {
+                    Log.e("Vosk", "Cannot initialize Japanese model", exception);
                 }
         );
     }
 
+    @Override
+    public void setLanguage(String language) {
+        switch (language) {
+            case "en":
+                active_model = models.english;
+                break;
+            case "tr":
+                active_model = models.turkish;
+                break;
+            case "ru":
+                active_model = models.russian;
+                break;
+            case "ja":
+                active_model = models.japanese;
+                break;
+        }
+    }
+
     private void sendTask(File file, Consumer<String> transcriptionCallback) throws IOException, JSONException {
-        var rec = new Recognizer(mModel, 44100.0f);
+        var rec = new Recognizer(active_model, 44100.0f);
         try (var inputStream = new FileInputStream(file)) {
             if (rec.acceptWaveForm(inputStream.readAllBytes(), (int) file.length())) {
                 transcriptionCallback.accept(new JSONObject(rec.getResult()).getString("text"));

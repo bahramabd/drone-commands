@@ -36,9 +36,9 @@ public enum SettingsManager {
             this.value = value.ordinal();
             this.callback = callback;
         }
-        
-        public<T> T getValue() {
-            return (T)(option.getEnumConstants()[value]);
+
+        public <T> T getValue() {
+            return (T) (option.getEnumConstants()[value]);
         }
     }
 
@@ -54,7 +54,7 @@ public enum SettingsManager {
                     "Language",
                     "The language to be recognized",
                     VoiceRecorder.VoiceLanguage.Turkish,
-                    null
+                    VoiceRecorder.Instance::setLanguage
             );
         }
     }

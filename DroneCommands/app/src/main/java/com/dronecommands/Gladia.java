@@ -20,6 +20,7 @@ public class Gladia implements AudioModel {
     }
 
     final private Executor mExecutor = Executors.newFixedThreadPool(8);
+    private String language = null;
 
     final private static String mApiKey = "0738a651-7815-429b-a409-97393ef38164";
 
@@ -39,7 +40,6 @@ public class Gladia implements AudioModel {
 
     private TranscribeResponse initiateTranscription(String audioUrl)
             throws IOException, JSONException, RuntimeException {
-        final var language = SettingsManager.Settings.Voice.Language.<VoiceRecorder.VoiceLanguage>getValue().getCode();
         Log.d("Gladia", String.format("Language in use is %s", language));
         final var response =
                 new JSONObject(
@@ -51,9 +51,9 @@ public class Gladia implements AudioModel {
                                 .uploadJson(new JSONObject(String.format(
                                         "{" +
                                                 "\"audio_url\": \"%s\"," +
-                                                "\"detect_language\": false," +
-                                                "\"language\": \"" + language + "\"" +
-                                                "}", audioUrl)))
+                                                "\"detect_language\": %s" +
+                                                "%s" +
+                                                "}", audioUrl, language == null, language == null ? "" : ", \"language\": \"" + language + "\"")))
                                 .getSuccessfulResponse()
                                 .data
                 );
@@ -106,5 +106,10 @@ public class Gladia implements AudioModel {
                 Log.e("Gladia", "Error in send task", e);
             }
         });
+    }
+
+    @Override
+    public void setLanguage(String language) {
+        this.language = language;
     }
 }
