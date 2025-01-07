@@ -7,6 +7,8 @@ public enum VoiceRecorder {
 
     public MainActivity context;
     private AudioModel model;
+    Vosk vosk_model;
+    Gladia gladia_model;
     private RawRecorder recorder;
 
     public enum VoiceModel implements SettingsManager.Nameable {
@@ -24,7 +26,11 @@ public enum VoiceRecorder {
         }
     }
 
-    public enum VoskVoiceLanguage {
+    public interface VoiceLanguage {
+        String getCode();
+    }
+
+    public enum VoskVoiceLanguage implements VoiceLanguage {
         Turkish("tr"), English("en"), Russian("ru"), Japanese("ja");
 
         final private String code;
@@ -33,12 +39,13 @@ public enum VoiceRecorder {
             this.code = code;
         }
 
+        @Override
         public String getCode() {
             return code;
         }
     }
 
-    public enum GladiaVoiceLanguage {
+    public enum GladiaVoiceLanguage implements VoiceLanguage {
         Detect("detect"), Turkish("tr"), English("en"), Russian("ru"), Japanese("ja");
 
         final private String code;
@@ -47,6 +54,7 @@ public enum VoiceRecorder {
             this.code = code;
         }
 
+        @Override
         public String getCode() {
             return code;
         }
@@ -58,31 +66,33 @@ public enum VoiceRecorder {
             case Gladia:
                 SettingsManager.Settings.Voice.Language.setValue(GladiaVoiceLanguage.Detect);
                 context.runOnUiThread(() -> SettingsManager.Instance.refreshSettings(SettingsManager.Settings.Voice.class));
-                model = new Gladia();
+                model = gladia_model;
                 break;
             case Vosk:
                 SettingsManager.Settings.Voice.Language.setValue(VoskVoiceLanguage.English);
                 context.runOnUiThread(() -> SettingsManager.Instance.refreshSettings(SettingsManager.Settings.Voice.class));
-                model = new Vosk(context);
+                model = vosk_model;
                 break;
         }
     }
 
     public void setLanguage(Object _new_language) {
-        String language;
-        if (_new_language instanceof VoskVoiceLanguage) {
-            var new_language = (VoskVoiceLanguage) _new_language;
-            language = new_language.getCode();
-        } else {
-            var new_language = (GladiaVoiceLanguage) _new_language;
-            language = new_language.getCode();
-        }
+        String language = ((VoiceLanguage) _new_language).getCode();
         model.setLanguage(language);
     }
 
     public void init() {
         recorder = new RawRecorder(context);
-        model = new Vosk(context);
+        vosk_model = new Vosk(context);
+        gladia_model = new Gladia();
+        switch (SettingsManager.Settings.Voice.Model.<VoiceModel>getValue()) {
+            case Vosk:
+                model = vosk_model;
+                break;
+            case Gladia:
+                model = gladia_model;
+                break;
+        }
     }
 
     public void startRecording() {
