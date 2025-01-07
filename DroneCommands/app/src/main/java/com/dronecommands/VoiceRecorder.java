@@ -1,14 +1,13 @@
 package com.dronecommands;
 
-import android.Manifest;
-import android.content.Context;
-import android.content.pm.PackageManager;
 import android.widget.TextView;
-
-import androidx.core.app.ActivityCompat;
 
 public enum VoiceRecorder {
     Instance;
+
+    public MainActivity context;
+    private AudioModel model;
+    private RawRecorder recorder;
 
     public enum VoiceModel implements SettingsManager.Nameable {
         Vosk("Vosk (Offline)"), Gladia("Gladia (Online)");
@@ -28,10 +27,6 @@ public enum VoiceRecorder {
     public enum VoiceLanguage {
         Turkish, English, Russian;
     }
-
-    public MainActivity context;
-    private AudioModel model;
-    private RawRecorder recorder;
 
     public void changeModel(Object _new_model) {
         var new_model = (VoiceModel) _new_model;

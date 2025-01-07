@@ -2,7 +2,6 @@ package com.dronecommands;
 
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,7 +13,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 
 import android.Manifest;
-import android.widget.TextView;
 
 public class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
@@ -68,7 +66,6 @@ public class VoiceRecorderFragment extends Fragment {
         final var stopButton = view.findViewById(R.id.recording_stop_button);
         VoiceRecorder.Instance.init();
 
-        Log.d("CREATION", "Hello, View!");
         recordButton.setOnClickListener(v -> startRecording());
         stopButton.setOnClickListener(v -> stopRecording());
     }
