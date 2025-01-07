@@ -9,8 +9,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.Map;
-
 public class VoiceSettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -27,10 +25,8 @@ public class VoiceSettingsActivity extends AppCompatActivity {
             SettingsManager.Instance.addAllSettings(
                     SettingsManager.Settings.Voice.class,
                     findViewById(R.id.voice_settings_list),
-                    this,
-                    Map.of(
-                            "Voice Model", VoiceRecorder.Instance::changeModel
-                    ));
+                    this
+            );
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

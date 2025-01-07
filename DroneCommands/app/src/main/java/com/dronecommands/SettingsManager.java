@@ -27,15 +27,14 @@ public enum SettingsManager {
         String description;
         Class<?> option;
         int value;
+        Consumer<Object> callback;
 
-        public Setting() {
-        }
-
-        public Setting(String name, String description, Enum<?> value) {
+        public Setting(String name, String description, Enum<?> value, Consumer<Object> callback) {
             this.name = name;
             this.description = description;
             this.option = value.getClass();
             this.value = value.ordinal();
+            this.callback = callback;
         }
     }
 
@@ -44,17 +43,19 @@ public enum SettingsManager {
             public static final Setting Model = new Setting(
                     "Model",
                     "The model to be used to recognize the voice of the user",
-                    VoiceRecorder.VoiceModel.Vosk
+                    VoiceRecorder.VoiceModel.Vosk,
+                    VoiceRecorder.Instance::changeModel
             );
             public static final Setting Language = new Setting(
                     "Language",
                     "The language to be recognized",
-                    VoiceRecorder.VoiceLanguage.Turkish
+                    VoiceRecorder.VoiceLanguage.Turkish,
+                    null
             );
         }
     }
 
-    public void addAllSettings(Class<?> setting_page, LinearLayout container, Context context, Map<String, Consumer<Object>> selection_callbacks)
+    public void addAllSettings(Class<?> setting_page, LinearLayout container, Context context)
             throws IllegalAccessException {
         var fields = setting_page.getDeclaredFields();
         for (var setting_field : fields) {
@@ -86,7 +87,7 @@ public enum SettingsManager {
             desc.setText(setting.description);
             desc.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
 
-            var spinner = getMultipleChoiceSpinner(setting, context, selection_callbacks.get(setting.name));
+            var spinner = getMultipleChoiceSpinner(setting, context);
             line.addView(spinner);
             spinner.getLayoutParams().width = 0;
             spinner.getLayoutParams().height = LinearLayout.LayoutParams.MATCH_PARENT;
@@ -114,7 +115,7 @@ public enum SettingsManager {
         }
     }
 
-    private Spinner getMultipleChoiceSpinner(Setting setting, Context context, Consumer<Object> selection_callback) {
+    private Spinner getMultipleChoiceSpinner(Setting setting, Context context) {
         var box = new Spinner(context);
         var choice_array = getAllChoices(setting.option);
         var adapter = new ArrayAdapter<>(context, R.layout.spinner_view, choice_array);
@@ -126,8 +127,8 @@ public enum SettingsManager {
                     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                         var new_value = setting.option.getEnumConstants()[position];
                         setting.value = position;
-                        if (selection_callback != null) {
-                            selection_callback.accept(new_value);
+                        if (setting.callback != null) {
+                            setting.callback.accept(new_value);
                         }
                     }
 
