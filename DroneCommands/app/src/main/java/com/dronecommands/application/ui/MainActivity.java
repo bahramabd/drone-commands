@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.application.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,7 +9,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class MainActivity extends AppCompatActivity {
+import com.dronecommands.R;
+import com.dronecommands.voice.VoiceRecorder;
+
+public final class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -20,9 +23,9 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        
+
         VoiceRecorder.Instance.context = this;
-        
+
         var settings_button = findViewById(R.id.settings_button);
 
         settings_button.setOnClickListener(v -> {

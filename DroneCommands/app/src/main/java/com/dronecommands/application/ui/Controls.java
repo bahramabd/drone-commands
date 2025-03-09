@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.application.ui;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -12,9 +12,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.dronecommands.R;
+import com.dronecommands.drone.TelloControl;
+import com.dronecommands.drone.video.TelloVideoStreamer;
+import com.dronecommands.drone.video.VideoStreamer;
+
 import java.util.function.Consumer;
 
-public class Controls extends Fragment {
+public final class Controls extends Fragment {
     private TelloControl control;
     private VideoStreamer streamer;
     private Button connectButton, takeoffButton, landButton, enableVideoButton, getBatteryButton, rotateButton;
@@ -64,7 +69,7 @@ public class Controls extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
         control = new TelloControl();
         streamer = new TelloVideoStreamer();
 

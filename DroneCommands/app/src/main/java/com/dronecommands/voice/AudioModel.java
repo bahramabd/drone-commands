@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.voice;
 
 import java.io.File;
 import java.util.function.Consumer;

@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.network;
 
 import android.util.Log;
 
@@ -18,8 +18,8 @@ import javax.net.ssl.HttpsURLConnection;
 
 public final class HttpRequest {
     public static class Response {
-        int code;
-        String data;
+        public int code;
+        public String data;
     }
 
     private final HttpsURLConnection connection;

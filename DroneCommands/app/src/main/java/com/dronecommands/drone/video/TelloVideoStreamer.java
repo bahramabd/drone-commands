@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.drone.video;
 
 import android.media.MediaCodec;
 import android.media.MediaFormat;
@@ -11,7 +11,7 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.ByteBuffer;
 
-public class TelloVideoStreamer implements VideoStreamer {
+public final class TelloVideoStreamer implements VideoStreamer {
 
     private static final String TAG = "TelloVideoStreamer";
     private static final int TELLO_VIDEO_PORT = 11111;

@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.application.ui;
 
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -14,7 +14,10 @@ import androidx.fragment.app.Fragment;
 
 import android.Manifest;
 
-public class VoiceRecorderFragment extends Fragment {
+import com.dronecommands.R;
+import com.dronecommands.voice.VoiceRecorder;
+
+public final class VoiceRecorderFragment extends Fragment {
     final private AppCompatActivity _mainActivity;
 
     private static class Permissions {
@@ -24,7 +27,7 @@ public class VoiceRecorderFragment extends Fragment {
 
     final Permissions permissions;
 
-    VoiceRecorderFragment(AppCompatActivity mainActivity) {
+    public VoiceRecorderFragment(AppCompatActivity mainActivity) {
         _mainActivity = mainActivity;
         permissions = new Permissions();
     }

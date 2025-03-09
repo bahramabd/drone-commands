@@ -1,7 +1,9 @@
-package com.dronecommands;
+package com.dronecommands.voice;
 
 import android.content.Context;
 import android.util.Log;
+
+import com.dronecommands.application.SettingsManager;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -17,7 +19,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-public class Vosk implements AudioModel {
+public final class Vosk implements AudioModel {
     private final Context mContext;
     final private Executor mExecutor = Executors.newFixedThreadPool(8);
 

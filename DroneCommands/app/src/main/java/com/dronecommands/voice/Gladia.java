@@ -1,8 +1,10 @@
-package com.dronecommands;
+package com.dronecommands.voice;
 
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+
+import com.dronecommands.network.HttpRequest;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -13,7 +15,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-public class Gladia implements AudioModel {
+public final class Gladia implements AudioModel {
     private static class TranscribeResponse {
         public String id;
         public String resultUrl;

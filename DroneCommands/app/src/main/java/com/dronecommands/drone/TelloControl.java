@@ -1,11 +1,11 @@
-package com.dronecommands;
+package com.dronecommands.drone;
 
 import android.util.Log;
 
 import com.tello.Tello;
 import com.tello.connection.impl.TelloController;
 
-public class TelloControl {
+public final class TelloControl {
 
     private static final String TAG = "TelloControl";
 
@@ -14,6 +14,7 @@ public class TelloControl {
 
     public interface DroneCommandCallback {
         void onSuccess(String message);
+
         void onError(String errorMessage);
     }
 

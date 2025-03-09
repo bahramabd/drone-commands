@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.application.ui;
 
 import android.os.Bundle;
 
@@ -9,7 +9,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class VoiceSettingsActivity extends AppCompatActivity {
+import com.dronecommands.R;
+import com.dronecommands.application.SettingsManager;
+
+public final class VoiceSettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

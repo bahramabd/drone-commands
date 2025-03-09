@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.voice;
 
 import android.Manifest;
 import android.content.Context;
@@ -18,7 +18,7 @@ import java.io.RandomAccessFile;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-public class RawRecorder {
+public final class RawRecorder {
     private boolean mIsRecording = false;
     private AudioRecord mRecorder = null;
     private File mOutputFile = null;

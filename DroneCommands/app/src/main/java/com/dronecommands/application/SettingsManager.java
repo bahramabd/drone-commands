@@ -1,4 +1,4 @@
-package com.dronecommands;
+package com.dronecommands.application;
 
 import android.content.Context;
 import android.util.TypedValue;
@@ -8,6 +8,9 @@ import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+
+import com.dronecommands.R;
+import com.dronecommands.voice.VoiceRecorder;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
@@ -157,7 +160,7 @@ public enum SettingsManager {
                     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                         var old_value = setting.getValue();
                         var new_value = setting.option.getEnumConstants()[position];
-                        if(old_value.equals(new_value)) {
+                        if (old_value.equals(new_value)) {
                             return;
                         }
                         setting.value = position;
