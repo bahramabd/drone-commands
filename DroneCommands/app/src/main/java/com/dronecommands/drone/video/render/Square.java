@@ -1,0 +1,88 @@
+package com.dronecommands.drone.video.render;
+
+import android.opengl.GLES30;
+import android.opengl.GLES30;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+import java.nio.ShortBuffer;
+
+public final class Square implements Renderable {
+    final int vbo;
+    final int ebo;
+    final int vao;
+
+    static final float[] coords = {
+            -1.0f, -1.0f, // Bottom left
+            +1.0f, -1.0f, // Bottom right
+            +1.0f, +1.0f, // Top right
+            -1.0f, +1.0f, // Top left
+    };
+    static final short[] elements = {
+            0, 1, 2,
+            2, 3, 0,
+    };
+
+    static final int COORDS_PER_VERTEX = 2;
+    static final int VERTEX_STRIDE = COORDS_PER_VERTEX * 4;
+    static final int VERTEX_COUNT = coords.length / COORDS_PER_VERTEX;
+
+    public Square() {
+        var buf = ByteBuffer.allocateDirect(coords.length * 4);
+        buf.order(ByteOrder.nativeOrder());
+        var vertexBuffer = buf.asFloatBuffer();
+
+        vertexBuffer.put(coords);
+        vertexBuffer.position(0);
+
+        buf = ByteBuffer.allocateDirect(elements.length * 2);
+        buf.order(ByteOrder.nativeOrder());
+        var elementBuffer = buf.asShortBuffer();
+
+        elementBuffer.put(elements);
+        elementBuffer.position(0);
+
+        var glArrays = new int[1];
+        GLES30.glGenVertexArrays(1, glArrays, 0);
+        vao = glArrays[0];
+
+        GLES30.glBindVertexArray(vao);
+
+        var glBuffers = new int[2];
+        GLES30.glGenBuffers(2, glBuffers, 0);
+        vbo = glBuffers[0];
+        ebo = glBuffers[1];
+
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vbo);
+        GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, coords.length * 4, vertexBuffer, GLES30.GL_STATIC_DRAW);
+        GLES30.glVertexAttribPointer(
+                0,
+                COORDS_PER_VERTEX,
+                GLES30.GL_FLOAT,
+                false,
+                VERTEX_STRIDE,
+                0
+        );
+        GLES30.glEnableVertexAttribArray(0);
+
+        GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, ebo);
+        GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, elements.length * 2, elementBuffer, GLES30.GL_STATIC_DRAW);
+
+        GLES30.glBindVertexArray(0);
+    }
+
+    @Override
+    public void render(RenderData data) {
+        data.shader.use();
+
+        GLES30.glBindVertexArray(vao);
+
+        final var color = data.shader.getUniformLocation("time");
+        GLES30.glUniform1ui(color, (int) data.time);
+
+        GLES30.glDrawElements(GLES30.GL_TRIANGLES, elements.length, GLES30.GL_UNSIGNED_SHORT, 0);
+
+        GLES30.glBindVertexArray(0);
+    }
+}

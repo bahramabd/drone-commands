@@ -4,7 +4,7 @@ import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
 
-import com.dronecommands.drone.video.VideoRenderer;
+import com.dronecommands.drone.video.render.VideoRenderer;
 
 public final class VideoSurface extends GLSurfaceView {
     private final Renderer renderer;
@@ -12,9 +12,9 @@ public final class VideoSurface extends GLSurfaceView {
     public VideoSurface(Context context) {
         super(context);
 
-        setEGLContextClientVersion(2);
+        setEGLContextClientVersion(3);
 
-        renderer = new VideoRenderer();
+        renderer = new VideoRenderer(context);
         setRenderer(renderer);
     }
 
@@ -23,7 +23,7 @@ public final class VideoSurface extends GLSurfaceView {
 
         setEGLContextClientVersion(2);
 
-        renderer = new VideoRenderer();
+        renderer = new VideoRenderer(context);
         setRenderer(renderer);
     }
 }

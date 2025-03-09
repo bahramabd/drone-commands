@@ -33,7 +33,6 @@ public final class MainActivity extends AppCompatActivity {
             insetsController.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         }
 
-
         VoiceRecorder.Instance.context = this;
 
         var settings_button = findViewById(R.id.settings_button);
