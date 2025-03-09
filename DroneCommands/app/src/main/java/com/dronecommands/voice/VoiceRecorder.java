@@ -2,9 +2,9 @@ package com.dronecommands.voice;
 
 import android.widget.TextView;
 
-import com.dronecommands.application.ui.MainActivity;
 import com.dronecommands.R;
 import com.dronecommands.application.SettingsManager;
+import com.dronecommands.application.ui.MainActivity;
 
 public enum VoiceRecorder {
     Instance;
