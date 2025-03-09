@@ -5,7 +5,7 @@ import android.content.Context;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-public class Application {
+public final class Application {
     public static String getAsset(Context context, String filename) throws IOException {
         final var assetManager = context.getAssets();
         try (var input = assetManager.open(filename)) {

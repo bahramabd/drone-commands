@@ -1,6 +1,6 @@
 package com.dronecommands.drone.video.render;
 
-public class RenderData {
+public final class RenderData {
     public Shader shader;
     public long time;
 
