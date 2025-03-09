@@ -6,6 +6,11 @@
     android:layout_height="match_parent"
     tools:context=".application.ui.MainActivity">
 
+    <com.dronecommands.application.ui.VideoSurface
+        android:id="@+id/video_surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -16,8 +21,7 @@
             android:id="@+id/settings_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Settings"
-            />
+            android:text="Settings" />
 
         <FrameLayout
             android:id="@+id/voice_recorder_frame"
