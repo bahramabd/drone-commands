@@ -1,12 +1,9 @@
 package com.dronecommands.drone.video.render;
 
 import android.opengl.GLES30;
-import android.opengl.GLES30;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
-import java.nio.ShortBuffer;
 
 public final class Square implements Renderable {
     final int vbo;
@@ -14,10 +11,10 @@ public final class Square implements Renderable {
     final int vao;
 
     static final float[] coords = {
-            -1.0f, -1.0f, // Bottom left
-            +1.0f, -1.0f, // Bottom right
-            +1.0f, +1.0f, // Top right
-            -1.0f, +1.0f, // Top left
+            -1.0f, -1.0f, 0.0f, 0.0f, // Bottom left
+            +1.0f, -1.0f, 1.0f, 0.0f, // Bottom right
+            +1.0f, +1.0f, 1.0f, 1.0f, // Top right
+            -1.0f, +1.0f, 0.0f, 1.0f, // Top left
     };
     static final short[] elements = {
             0, 1, 2,
@@ -25,8 +22,8 @@ public final class Square implements Renderable {
     };
 
     static final int COORDS_PER_VERTEX = 2;
-    static final int VERTEX_STRIDE = COORDS_PER_VERTEX * 4;
-    static final int VERTEX_COUNT = coords.length / COORDS_PER_VERTEX;
+    static final int TEXCOORDS_PER_VERTEX = 2;
+    static final int VERTEX_STRIDE = (COORDS_PER_VERTEX + TEXCOORDS_PER_VERTEX) * 4;
 
     public Square() {
         var buf = ByteBuffer.allocateDirect(coords.length * 4);
@@ -64,10 +61,24 @@ public final class Square implements Renderable {
                 VERTEX_STRIDE,
                 0
         );
+        GLES30.glVertexAttribPointer(
+                1,
+                TEXCOORDS_PER_VERTEX,
+                GLES30.GL_FLOAT,
+                false,
+                VERTEX_STRIDE,
+                COORDS_PER_VERTEX * 4
+        );
         GLES30.glEnableVertexAttribArray(0);
+        GLES30.glEnableVertexAttribArray(1);
 
         GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, ebo);
-        GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, elements.length * 2, elementBuffer, GLES30.GL_STATIC_DRAW);
+        GLES30.glBufferData(
+                GLES30.GL_ELEMENT_ARRAY_BUFFER,
+                elements.length * 2,
+                elementBuffer,
+                GLES30.GL_STATIC_DRAW
+        );
 
         GLES30.glBindVertexArray(0);
     }
@@ -75,11 +86,14 @@ public final class Square implements Renderable {
     @Override
     public void render(RenderData data) {
         data.shader.use();
+        data.texture.use();
 
         GLES30.glBindVertexArray(vao);
 
         final var color = data.shader.getUniformLocation("time");
         GLES30.glUniform1ui(color, (int) data.time);
+        final var image = data.shader.getUniformLocation("image");
+        GLES30.glUniform1i(image, 0);
 
         GLES30.glDrawElements(GLES30.GL_TRIANGLES, elements.length, GLES30.GL_UNSIGNED_SHORT, 0);
 

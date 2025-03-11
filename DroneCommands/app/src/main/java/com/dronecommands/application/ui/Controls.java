@@ -14,14 +14,13 @@ import androidx.fragment.app.Fragment;
 
 import com.dronecommands.R;
 import com.dronecommands.drone.TelloControl;
-import com.dronecommands.drone.video.TelloVideoStreamer;
-import com.dronecommands.drone.video.VideoStreamer;
+import com.dronecommands.drone.video.TelloVideoProvider;
 
 import java.util.function.Consumer;
 
 public final class Controls extends Fragment {
     private TelloControl control;
-    private VideoStreamer streamer;
+    private TelloVideoProvider streamer;
     private Button connectButton, takeoffButton, landButton, enableVideoButton, getBatteryButton, rotateButton;
     private TextureView videoTextureView;
 
@@ -71,7 +70,7 @@ public final class Controls extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         control = new TelloControl();
-        streamer = new TelloVideoStreamer();
+        streamer = new TelloVideoProvider();
 
         connectButton = view.findViewById(R.id.btn_connect);
         takeoffButton = view.findViewById(R.id.btn_take_off);

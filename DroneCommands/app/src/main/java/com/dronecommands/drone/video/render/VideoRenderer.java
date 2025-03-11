@@ -6,6 +6,8 @@ import android.opengl.GLSurfaceView;
 import android.util.Log;
 
 import com.dronecommands.application.Application;
+import com.dronecommands.application.ui.VideoSurface;
+import com.dronecommands.drone.video.VideoProvider;
 
 import java.io.IOException;
 
@@ -15,11 +17,16 @@ import javax.microedition.khronos.opengles.GL10;
 public final class VideoRenderer implements GLSurfaceView.Renderer {
     Shader squareShader;
     Renderable square;
+    Texture videoTexture;
     final Context context;
     long frame = 0;
+    final VideoProvider provider;
+    final VideoSurface surface;
 
-    public VideoRenderer(Context context) {
+    public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) {
         this.context = context;
+        this.provider = provider;
+        this.surface = surface;
     }
 
     @Override
@@ -34,6 +41,8 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
             Log.e("SHADER", "Shader creation error", e);
         }
         square = new Square();
+        videoTexture = new Texture(1280, 720);
+        provider.start();
 
         GLES30.glClearColor(1.0f, 0.0f, 1.0f, 1.0f);
     }
@@ -46,7 +55,10 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     @Override
     public void onDrawFrame(GL10 unused) {
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
-        square.render(new RenderData(squareShader, frame));
+        videoTexture.setTexture(provider.getFrame());
+
+        square.render(new RenderData(squareShader, frame, videoTexture));
+
         frame += 1;
     }
 }

@@ -11,7 +11,7 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.ByteBuffer;
 
-public final class TelloVideoStreamer implements VideoStreamer {
+public final class TelloVideoProvider {
 
     private static final String TAG = "TelloVideoStreamer";
     private static final int TELLO_VIDEO_PORT = 11111;
