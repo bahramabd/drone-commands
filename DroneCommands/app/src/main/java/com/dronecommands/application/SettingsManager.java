@@ -9,172 +9,181 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.dronecommands.R;
 import com.dronecommands.voice.VoiceRecorder;
 
-import java.lang.ref.WeakReference;
-import java.util.Arrays;
-import java.util.Objects;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 
 public enum SettingsManager {
     Instance;
 
-    public interface Nameable {
-        String getName();
-    }
 
-    public static class Setting {
-        String name;
-        String description;
-        Class<?> option;
-        int value;
-        Consumer<Object> callback;
-
-        public Setting(String name, String description, Enum<?> value, Consumer<Object> callback) {
-            this.name = name;
-            this.description = description;
-            this.option = value.getClass();
-            this.value = value.ordinal();
-            this.callback = callback;
+    public final void refreshSettingsPage(
+            @NonNull final String pageId,
+            @NonNull final LinearLayout container
+    ) {
+        final var context = Application.currentActivity.get();
+        if (context == null) {
+            return;
         }
-
-        public <T> T getValue() {
-            return (T) (option.getEnumConstants()[value]);
+        final var page = Settings.Instance.pages.get(pageId);
+        if (page == null) {
+            throw new IllegalArgumentException(pageId + " is not a valid page id");
         }
-
-        public void setValue(Enum<?> value) {
-            this.option = value.getClass();
-            this.value = value.ordinal();
-        }
-    }
-
-    public static final class Settings {
-        public static final class Voice {
-            public static WeakReference<Context> context;
-            public static WeakReference<LinearLayout> container;
-            public static final Setting Model = new Setting(
-                    "Model",
-                    "The model to be used to recognize the voice of the user",
-                    VoiceRecorder.VoiceModel.Vosk,
-                    VoiceRecorder.Instance::changeModel
-            );
-            public static final Setting Language = new Setting(
-                    "Language",
-                    "The language to be recognized",
-                    VoiceRecorder.VoskVoiceLanguage.English,
-                    VoiceRecorder.Instance::setLanguage
-            );
-        }
-    }
-
-    public void refreshSettings(Class<?> setting_page) {
-        try {
-            var ctx = ((WeakReference<Context>) setting_page.getField("context").get(null)).get();
-            var cont = ((WeakReference<LinearLayout>) setting_page.getField("container").get(null)).get();
-            addAllSettings(setting_page, cont, ctx);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void addAllSettings(Class<?> setting_page, LinearLayout container, Context context)
-            throws IllegalAccessException {
-        var fields = setting_page.getDeclaredFields();
         container.removeAllViews();
-        try {
-            setting_page.getField("context").set(null, new WeakReference<>(context));
-            setting_page.getField("container").set(null, new WeakReference<>(container));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        for (var setting_field : fields) {
-            if (!setting_field.getType().equals(Setting.class)) {
-                continue;
-            }
-            var setting = (Setting) setting_field.get(null);
-            var line = new LinearLayout(context);
+        for (final var setting : page.settings().values()) {
+            final var line = new LinearLayout(context);
             container.addView(line);
-            line.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;
-            line.getLayoutParams().height = LinearLayout.LayoutParams.WRAP_CONTENT;
+            final var lineLayout = line.getLayoutParams();
+            lineLayout.width = LinearLayout.LayoutParams.MATCH_PARENT;
+            lineLayout.height = LinearLayout.LayoutParams.WRAP_CONTENT;
             line.setOrientation(LinearLayout.HORIZONTAL);
 
-            var name_desc_container = new LinearLayout(context);
-            line.addView(name_desc_container);
-            name_desc_container.setOrientation(LinearLayout.VERTICAL);
-            name_desc_container.getLayoutParams().width = 0;
-            name_desc_container.getLayoutParams().height = LinearLayout.LayoutParams.MATCH_PARENT;
-            ((LinearLayout.LayoutParams) (name_desc_container.getLayoutParams())).weight = 0.7f;
+            final var nameDescContainer = new LinearLayout(context);
+            line.addView(nameDescContainer);
+            final var nameDescLayout = nameDescContainer.getLayoutParams();
+            nameDescLayout.width = 0;
+            nameDescLayout.height = LinearLayout.LayoutParams.MATCH_PARENT;
+            nameDescContainer.setOrientation(LinearLayout.VERTICAL);
+            ((LinearLayout.LayoutParams) nameDescLayout).weight = 0.7f;
 
-            var name = new TextView(context);
-            name_desc_container.addView(name);
-            name.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;
-            name.getLayoutParams().height = LinearLayout.LayoutParams.WRAP_CONTENT;
+            final var name = new TextView(context);
+            nameDescContainer.addView(name);
+            final var nameLayout = name.getLayoutParams();
+            nameLayout.width = LinearLayout.LayoutParams.MATCH_PARENT;
+            nameLayout.height = LinearLayout.LayoutParams.WRAP_CONTENT;
             name.setText(setting.name);
             name.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
 
-            var desc = new TextView(context);
-            name_desc_container.addView(desc);
-            desc.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;
-            desc.getLayoutParams().height = LinearLayout.LayoutParams.WRAP_CONTENT;
+            final var desc = new TextView(context);
+            nameDescContainer.addView(desc);
+            final var descLayout = desc.getLayoutParams();
+            descLayout.width = LinearLayout.LayoutParams.MATCH_PARENT;
+            descLayout.height = LinearLayout.LayoutParams.WRAP_CONTENT;
             desc.setText(setting.description);
             desc.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
 
-            var spinner = getMultipleChoiceSpinner(setting, context);
+            setting.add(line, context);
+        }
+    }
+
+    public enum Settings {
+        Instance(
+                new TreeMap<>(Map.of(
+                        "voice", VoiceRecorder.PAGE
+                ))
+        );
+
+        public final TreeMap<String, SettingsPage> pages;
+
+        Settings(@NonNull final TreeMap<String, SettingsPage> pages) {
+            this.pages = pages;
+        }
+    }
+
+    public static abstract sealed class Setting permits MultiChoice {
+        public final String name;
+        public final String description;
+        public final Consumer<Object> onChange;
+
+        public Setting(String name, String description, Consumer<Object> onChange) {
+            this.name = name;
+            this.description = description;
+            this.onChange = onChange;
+        }
+
+        public abstract void add(
+                @NonNull final LinearLayout line,
+                @NonNull final Context context
+        );
+    }
+
+    public static final class MultiChoice extends Setting {
+        public TreeMap<String, Choice> choices;
+        public String currentChoice;
+
+        public MultiChoice(String name, String description, String currentChoice, TreeMap<String, Choice> choices, Consumer<Object> onChange) {
+            super(name, description, onChange);
+            this.choices = choices;
+            this.currentChoice = currentChoice;
+        }
+
+        @Override
+        public void add(
+                @NonNull final LinearLayout line,
+                @NonNull final Context context
+        ) {
+            final var spinner = getSpinner(context);
             line.addView(spinner);
-            spinner.getLayoutParams().width = 0;
-            spinner.getLayoutParams().height = LinearLayout.LayoutParams.MATCH_PARENT;
-            ((LinearLayout.LayoutParams) (spinner.getLayoutParams())).weight = 0.3f;
+            final var spinnerLayout = spinner.getLayoutParams();
+            spinnerLayout.width = 0;
+            spinnerLayout.height = LinearLayout.LayoutParams.MATCH_PARENT;
+            ((LinearLayout.LayoutParams) spinnerLayout).weight = 0.3f;
         }
-    }
 
-    private static String[] getNamesOfEnum(Class<? extends Enum<?>> e) {
-        return Arrays.stream(e.getEnumConstants()).map(Enum::name).toArray(String[]::new);
-    }
-
-    private String[] getAllChoices(Class<?> choices) {
-        if (!choices.isEnum()) {
-            throw new IllegalArgumentException("Given class " + choices + " is not an enum");
-        }
-        if (!Nameable.class.isAssignableFrom(choices)) {
-            return getNamesOfEnum((Class<? extends Enum<?>>) choices);
-        } else {
-            var values = Objects.requireNonNull(choices.getEnumConstants());
-            var ret = new String[values.length];
-            for (int i = 0; i < values.length; i++) {
-                ret[i] = ((Nameable) values[i]).getName();
-            }
-            return ret;
-        }
-    }
-
-    private Spinner getMultipleChoiceSpinner(Setting setting, Context context) {
-        var box = new Spinner(context);
-        var choice_array = getAllChoices(setting.option);
-        var adapter = new ArrayAdapter<>(context, R.layout.spinner_view, choice_array);
-        box.setAdapter(adapter);
-        box.setSelection(setting.value);
-        box.setOnItemSelectedListener(
-                new Spinner.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        var old_value = setting.getValue();
-                        var new_value = setting.option.getEnumConstants()[position];
-                        if (old_value.equals(new_value)) {
-                            return;
-                        }
-                        setting.value = position;
-                        if (setting.callback != null) {
-                            setting.callback.accept(new_value);
-                        }
+        private Spinner getSpinner(@NonNull final Context context) {
+            final var box = new Spinner(context);
+            final var choiceArray =
+                    choices.values()
+                            .stream()
+                            .map(choice -> choice.name + (choice.description.isEmpty() ? "" : " (" + choice.description + ")"))
+                            .toArray();
+            final var adapter = new ArrayAdapter<>(context, R.layout.spinner_view, choiceArray);
+            box.setAdapter(adapter);
+            box.setSelection(getChoice(currentChoice));
+            box.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    final var oldValue = currentChoice;
+                    final var newValue = getId(position);
+                    if (oldValue.equals(newValue)) {
+                        return;
                     }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-
+                    currentChoice = newValue;
+                    if (onChange != null) {
+                        onChange.accept(newValue);
                     }
                 }
-        );
-        return box;
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+            return box;
+        }
+
+        private int getChoice(@NonNull final String id) {
+            var i = 0;
+            for (final var choice : choices.keySet()) {
+                if (choice.equals(id)) {
+                    return i;
+                }
+                i += 1;
+            }
+            return 0;
+        }
+
+        private @Nullable String getId(final int position) {
+            var i = 0;
+            for (final var choice : choices.keySet()) {
+                if (i == position) {
+                    return choice;
+                }
+                i += 1;
+            }
+            return null;
+        }
+
+        public record Choice(String name, String description) {
+        }
     }
+
+    public record SettingsPage(String name, TreeMap<String, Setting> settings) {
+    }
+
 }

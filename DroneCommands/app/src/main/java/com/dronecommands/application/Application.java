@@ -1,8 +1,10 @@
 package com.dronecommands.application;
 
+import android.app.Activity;
 import android.content.Context;
 
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 
 public final class Application {
@@ -14,4 +16,6 @@ public final class Application {
             return ret;
         }
     }
+
+    public static WeakReference<Activity> currentActivity = null;
 }

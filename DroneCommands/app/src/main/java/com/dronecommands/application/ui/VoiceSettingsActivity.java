@@ -10,7 +10,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dronecommands.R;
+import com.dronecommands.application.Application;
 import com.dronecommands.application.SettingsManager;
+
+import java.lang.ref.WeakReference;
 
 public final class VoiceSettingsActivity extends AppCompatActivity {
     @Override
@@ -25,11 +28,8 @@ public final class VoiceSettingsActivity extends AppCompatActivity {
         });
 
         try {
-            SettingsManager.Instance.addAllSettings(
-                    SettingsManager.Settings.Voice.class,
-                    findViewById(R.id.voice_settings_list),
-                    this
-            );
+            Application.currentActivity = new WeakReference<>(this);
+            SettingsManager.Instance.refreshSettingsPage("voice", findViewById(R.id.voice_settings_list));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

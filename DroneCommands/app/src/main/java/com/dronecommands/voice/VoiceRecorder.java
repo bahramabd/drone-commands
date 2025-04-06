@@ -3,87 +3,94 @@ package com.dronecommands.voice;
 import android.widget.TextView;
 
 import com.dronecommands.R;
+import com.dronecommands.application.Application;
 import com.dronecommands.application.SettingsManager;
+import com.dronecommands.application.SettingsManager.MultiChoice;
+import com.dronecommands.application.SettingsManager.Setting;
+import com.dronecommands.application.SettingsManager.SettingsPage;
 import com.dronecommands.application.ui.MainActivity;
+
+import java.util.Map;
+import java.util.TreeMap;
 
 public enum VoiceRecorder {
     Instance;
 
+    public static final MultiChoice.Choice VOSK = new MultiChoice.Choice("Vosk", "Offline model");
+    public static final MultiChoice.Choice GLADIA = new MultiChoice.Choice("Gladia", "Online model");
+    public static final TreeMap<String, MultiChoice.Choice> MODELS = new TreeMap<>(Map.of(
+            "vosk", VOSK,
+            "gladia", GLADIA
+    ));
+    public static final MultiChoice.Choice DETECT_LANGUAGE = new MultiChoice.Choice("Detect", "");
+    public static final MultiChoice.Choice TURKISH = new MultiChoice.Choice("Turkish", "");
+    public static final MultiChoice.Choice ENGLISH = new MultiChoice.Choice("English", "");
+    public static final MultiChoice.Choice RUSSIAN = new MultiChoice.Choice("Russian", "");
+    public static final MultiChoice.Choice JAPANESE = new MultiChoice.Choice("Japanese", "");
+    public static final TreeMap<String, MultiChoice.Choice> VOSK_LANGUAGES = new TreeMap<>(Map.of(
+            "tr", TURKISH,
+            "en", ENGLISH,
+            "ru", RUSSIAN,
+            "ja", JAPANESE
+    ));
+    public static final MultiChoice LANGUAGE_SETTINGS = new MultiChoice(
+            "Language",
+            "The language to be recognized",
+            "en",
+            VOSK_LANGUAGES,
+            Instance::setLanguage
+    );
+    public static final TreeMap<String, MultiChoice.Choice> GLADIA_LANGUAGES = new TreeMap<>(Map.of(
+            "detect", DETECT_LANGUAGE,
+            "tr", TURKISH,
+            "en", ENGLISH,
+            "ru", RUSSIAN,
+            "ja", JAPANESE
+    ));
+    public static final MultiChoice MODEL_SETTINGS = new MultiChoice(
+            "Model",
+            "The model to be used to recognize the voice of the user",
+            "vosk",
+            MODELS,
+            Instance::changeModel
+    );
+    public static final TreeMap<String, Setting> SETTINGS = new TreeMap<>(Map.of(
+            "model", MODEL_SETTINGS,
+            "language", LANGUAGE_SETTINGS
+    ));
+    public static final SettingsPage PAGE = new SettingsPage(
+            "Voice", SETTINGS
+    );
     public MainActivity context;
-    private AudioModel model;
     Vosk vosk_model;
     Gladia gladia_model;
+    private AudioModel model;
     private RawRecorder recorder;
 
-    public enum VoiceModel implements SettingsManager.Nameable {
-        Vosk("Vosk (Offline)"), Gladia("Gladia (Online)");
-
-        final private String name;
-
-        VoiceModel(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String getName() {
-            return name;
-        }
-    }
-
-    public interface VoiceLanguage {
-        String getCode();
-    }
-
-    public enum VoskVoiceLanguage implements VoiceLanguage {
-        Turkish("tr"), English("en"), Russian("ru"), Japanese("ja");
-
-        final private String code;
-
-        VoskVoiceLanguage(String code) {
-            this.code = code;
-        }
-
-        @Override
-        public String getCode() {
-            return code;
-        }
-    }
-
-    public enum GladiaVoiceLanguage implements VoiceLanguage {
-        Detect("detect"), Turkish("tr"), English("en"), Russian("ru"), Japanese("ja");
-
-        final private String code;
-
-        GladiaVoiceLanguage(String code) {
-            this.code = code;
-        }
-
-        @Override
-        public String getCode() {
-            return code;
-        }
-    }
-
     public void changeModel(Object _new_model) {
-        var new_model = (VoiceModel) _new_model;
-        switch (new_model) {
-            case Gladia:
-                SettingsManager.Settings.Voice.Language.setValue(GladiaVoiceLanguage.Detect);
-                context.runOnUiThread(() -> SettingsManager.Instance.refreshSettings(SettingsManager.Settings.Voice.class));
-                model = gladia_model;
-                model.setLanguage("detect");
-                break;
-            case Vosk:
-                SettingsManager.Settings.Voice.Language.setValue(VoskVoiceLanguage.English);
-                context.runOnUiThread(() -> SettingsManager.Instance.refreshSettings(SettingsManager.Settings.Voice.class));
+        String newModel = (String) _new_model;
+        switch (newModel) {
+            case "vosk":
+                LANGUAGE_SETTINGS.choices = VOSK_LANGUAGES;
+                LANGUAGE_SETTINGS.currentChoice = "en";
+                context.runOnUiThread(() -> SettingsManager.Instance.refreshSettingsPage("voice", Application.currentActivity.get().findViewById(R.id.voice_settings_list)));
                 model = vosk_model;
                 model.setLanguage("en");
                 break;
+            case "gladia":
+                LANGUAGE_SETTINGS.choices = GLADIA_LANGUAGES;
+                LANGUAGE_SETTINGS.currentChoice = "detect";
+                context.runOnUiThread(() -> SettingsManager.Instance.refreshSettingsPage("voice", Application.currentActivity.get().findViewById(R.id.voice_settings_list)));
+                model = gladia_model;
+                model.setLanguage("detect");
+                break;
+            default:
+                throw new IllegalArgumentException("Unrecognized model " + newModel);
         }
     }
 
     public void setLanguage(Object _new_language) {
-        String language = ((VoiceLanguage) _new_language).getCode();
+        String language = (String) _new_language;
         model.setLanguage(language);
     }
 
@@ -91,11 +98,11 @@ public enum VoiceRecorder {
         recorder = new RawRecorder(context);
         vosk_model = new Vosk(context);
         gladia_model = new Gladia();
-        switch (SettingsManager.Settings.Voice.Model.<VoiceModel>getValue()) {
-            case Vosk:
+        switch (MODEL_SETTINGS.currentChoice) {
+            case "vosk":
                 model = vosk_model;
                 break;
-            case Gladia:
+            case "gladia":
                 model = gladia_model;
                 break;
         }
