@@ -69,17 +69,21 @@ public enum VoiceRecorder {
 
     public void changeModel(Object _new_model) {
         String newModel = (String) _new_model;
+        final var language = SettingsManager.Instance.<MultiChoice>getSetting("voice", "language");
+        if (language == null) {
+            return;
+        }
         switch (newModel) {
             case "vosk":
-                LANGUAGE_SETTINGS.choices = VOSK_LANGUAGES;
-                LANGUAGE_SETTINGS.currentChoice = "en";
+                language.setChoices(VOSK_LANGUAGES);
+                language.setCurrentChoice("en");
                 context.runOnUiThread(() -> SettingsManager.Instance.refreshSettingsPage("voice", Application.currentActivity.get().findViewById(R.id.voice_settings_list)));
                 model = vosk_model;
                 model.setLanguage("en");
                 break;
             case "gladia":
-                LANGUAGE_SETTINGS.choices = GLADIA_LANGUAGES;
-                LANGUAGE_SETTINGS.currentChoice = "detect";
+                language.setChoices(GLADIA_LANGUAGES);
+                language.setCurrentChoice("detect");
                 context.runOnUiThread(() -> SettingsManager.Instance.refreshSettingsPage("voice", Application.currentActivity.get().findViewById(R.id.voice_settings_list)));
                 model = gladia_model;
                 model.setLanguage("detect");
@@ -95,10 +99,14 @@ public enum VoiceRecorder {
     }
 
     public void init() {
+        final var modelId = SettingsManager.Instance.<MultiChoice>getSetting("voice", "model");
+        if (modelId == null) {
+            return;
+        }
         recorder = new RawRecorder(context);
         vosk_model = new Vosk(context);
         gladia_model = new Gladia();
-        switch (MODEL_SETTINGS.currentChoice) {
+        switch (modelId.getCurrentChoice()) {
             case "vosk":
                 model = vosk_model;
                 break;

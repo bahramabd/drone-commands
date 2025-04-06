@@ -9,20 +9,23 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 
 import com.dronecommands.R;
 import com.dronecommands.voice.VoiceRecorder;
 
 public final class VoiceRecorderFragment extends Fragment {
-    final Permissions permissions;
-    final private AppCompatActivity _mainActivity;
+    final Permissions permissions = new Permissions();
+    final private FragmentActivity _mainActivity;
 
-    public VoiceRecorderFragment(AppCompatActivity mainActivity) {
+    public VoiceRecorderFragment() {
+        _mainActivity = getActivity();
+    }
+
+    public VoiceRecorderFragment(FragmentActivity mainActivity) {
         _mainActivity = mainActivity;
-        permissions = new Permissions();
     }
 
     @Override
@@ -33,9 +36,7 @@ public final class VoiceRecorderFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.voice_recorder_frame, container
-                , false
-        );
+        return inflater.inflate(R.layout.voice_recorder_frame, container, false);
     }
 
     private void startRecording() {

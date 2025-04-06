@@ -3,6 +3,8 @@ package com.dronecommands.voice;
 import android.content.Context;
 import android.util.Log;
 
+import com.dronecommands.application.SettingsManager;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.vosk.Model;
@@ -28,7 +30,11 @@ public final class Vosk implements AudioModel {
     }
 
     private void initModel() {
-        var active_language = VoiceRecorder.LANGUAGE_SETTINGS.currentChoice;
+        final var language = SettingsManager.Instance.<SettingsManager.MultiChoice>getSetting("voice", "language");
+        if (language == null) {
+            return;
+        }
+        var active_language = language.getCurrentChoice();
         StorageService.unpack(mContext, "model-en-us", "model",
                 (model) -> {
                     models.english = model;

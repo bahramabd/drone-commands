@@ -1,0 +1,41 @@
+package com.dronecommands.application.ui;
+
+import android.content.pm.ActivityInfo;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import com.dronecommands.R;
+import com.dronecommands.application.Application;
+
+public class SettingsFragment extends Fragment {
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+    }
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.settings_view, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        final var activity = Application.currentActivity.get();
+        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+
+        final var voiceSettingsButton = view.findViewById(R.id.voice_settings_button);
+        voiceSettingsButton.setOnClickListener(v -> activity.getSupportFragmentManager()
+                .beginTransaction()
+                .remove(this)
+                .replace(R.id.main, new VoiceSettingsFragment())
+                .addToBackStack(null)
+                .commit());
+    }
+}

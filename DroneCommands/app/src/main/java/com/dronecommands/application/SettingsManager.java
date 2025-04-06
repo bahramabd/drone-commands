@@ -20,8 +20,35 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 public enum SettingsManager {
-    Instance;
+    Instance(
+            new TreeMap<>(Map.of(
+                    "voice", VoiceRecorder.PAGE
+            ))
+    );
 
+    public final TreeMap<String, SettingsPage> pages;
+
+    SettingsManager(TreeMap<String, SettingsPage> pages) {
+        this.pages = pages;
+    }
+
+    @SuppressWarnings("unchecked") // Even though the try-catch the compiler cannot see the check
+    public <T extends Setting> T getSetting(String pageId, String settingId) {
+        final var page = pages.get(pageId);
+        if (page == null) {
+            return null;
+        }
+        final var setting = page.settings.get(settingId);
+        if (setting == null) {
+            return null;
+        }
+
+        try {
+            return (T) setting;
+        } catch (ClassCastException e) {
+            return null;
+        }
+    }
 
     public final void refreshSettingsPage(
             @NonNull final String pageId,
@@ -31,7 +58,7 @@ public enum SettingsManager {
         if (context == null) {
             return;
         }
-        final var page = Settings.Instance.pages.get(pageId);
+        final var page = pages.get(pageId);
         if (page == null) {
             throw new IllegalArgumentException(pageId + " is not a valid page id");
         }
@@ -72,24 +99,10 @@ public enum SettingsManager {
         }
     }
 
-    public enum Settings {
-        Instance(
-                new TreeMap<>(Map.of(
-                        "voice", VoiceRecorder.PAGE
-                ))
-        );
-
-        public final TreeMap<String, SettingsPage> pages;
-
-        Settings(@NonNull final TreeMap<String, SettingsPage> pages) {
-            this.pages = pages;
-        }
-    }
-
     public static abstract sealed class Setting permits MultiChoice {
-        public final String name;
-        public final String description;
-        public final Consumer<Object> onChange;
+        final String name;
+        final String description;
+        final Consumer<Object> onChange;
 
         public Setting(String name, String description, Consumer<Object> onChange) {
             this.name = name;
@@ -104,12 +117,28 @@ public enum SettingsManager {
     }
 
     public static final class MultiChoice extends Setting {
-        public TreeMap<String, Choice> choices;
-        public String currentChoice;
+        TreeMap<String, Choice> choices;
+        String currentChoice;
 
         public MultiChoice(String name, String description, String currentChoice, TreeMap<String, Choice> choices, Consumer<Object> onChange) {
             super(name, description, onChange);
             this.choices = choices;
+            this.currentChoice = currentChoice;
+        }
+
+        public TreeMap<String, Choice> getChoices() {
+            return choices;
+        }
+
+        public void setChoices(TreeMap<String, Choice> choices) {
+            this.choices = choices;
+        }
+
+        public String getCurrentChoice() {
+            return currentChoice;
+        }
+
+        public void setCurrentChoice(String currentChoice) {
             this.currentChoice = currentChoice;
         }
 
@@ -126,6 +155,14 @@ public enum SettingsManager {
             ((LinearLayout.LayoutParams) spinnerLayout).weight = 0.3f;
         }
 
+        public Choice getChoice(@NonNull final String id) {
+            return choices.get(id);
+        }
+
+        public void setChoice(@NonNull final String id, @NonNull final Choice choice) {
+            choices.put(id, choice);
+        }
+
         private Spinner getSpinner(@NonNull final Context context) {
             final var box = new Spinner(context);
             final var choiceArray =
@@ -135,7 +172,7 @@ public enum SettingsManager {
                             .toArray();
             final var adapter = new ArrayAdapter<>(context, R.layout.spinner_view, choiceArray);
             box.setAdapter(adapter);
-            box.setSelection(getChoice(currentChoice));
+            box.setSelection(getChoicePosition(currentChoice));
             box.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -157,7 +194,7 @@ public enum SettingsManager {
             return box;
         }
 
-        private int getChoice(@NonNull final String id) {
+        private int getChoicePosition(@NonNull final String id) {
             var i = 0;
             for (final var choice : choices.keySet()) {
                 if (choice.equals(id)) {

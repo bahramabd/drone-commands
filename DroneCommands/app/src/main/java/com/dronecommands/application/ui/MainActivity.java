@@ -1,6 +1,5 @@
 package com.dronecommands.application.ui;
 
-import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.WindowInsets;
@@ -13,7 +12,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.dronecommands.R;
+import com.dronecommands.application.Application;
 import com.dronecommands.voice.VoiceRecorder;
+
+import java.lang.ref.WeakReference;
 
 public final class MainActivity extends AppCompatActivity {
     @Override
@@ -23,6 +25,10 @@ public final class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Application.paddingLeft = v.getPaddingLeft();
+            Application.paddingTop = v.getPaddingTop();
+            Application.paddingRight = v.getPaddingRight();
+            Application.paddingBottom = v.getPaddingBottom();
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
@@ -34,20 +40,28 @@ public final class MainActivity extends AppCompatActivity {
             }
         }
 
+        Application.currentActivity = new WeakReference<>(this);
+
         VoiceRecorder.Instance.context = this;
-
-        var settings_button = findViewById(R.id.settings_button);
-
-        settings_button.setOnClickListener(v -> {
-            var intent = new Intent(this, SettingsActivity.class);
-            startActivity(intent);
-        });
+//
+//        final var settings_button = findViewById(R.id.settings_button);
+//
+//        final var controls = new Controls();
+//        final var voiceRecorderFragment = new VoiceRecorderFragment(this);
+//
+//        settings_button.setOnClickListener(v -> getSupportFragmentManager()
+//                        .beginTransaction()
+////                .replace(R.id.main, new SettingsFragment(this))
+//                        .remove(controls)
+//                        .remove(voiceRecorderFragment)
+//                        .addToBackStack(null)
+//                        .commit()
+//        );
 
         if (savedInstanceState == null) {
             getSupportFragmentManager()
                     .beginTransaction()
-                    .add(R.id.controls_frame, new Controls())
-                    .add(R.id.voice_recorder_frame, new VoiceRecorderFragment(this))
+                    .add(R.id.main, new MainFragment())
                     .commit();
         }
     }
