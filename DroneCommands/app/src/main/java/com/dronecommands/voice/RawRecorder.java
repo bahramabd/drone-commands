@@ -19,20 +19,28 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 public final class RawRecorder {
-    private boolean mIsRecording = false;
-    private AudioRecord mRecorder = null;
-    private File mOutputFile = null;
-    final private Executor mExecutor;
-    final private Context mContext;
-
     static final private int SAMPLE_RATE = 44100;
     static final private int CHANNELS = AudioFormat.CHANNEL_IN_MONO;
     static final private int AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT;
     static final private int BUFFER_SIZE = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNELS, AUDIO_FORMAT);
+    final private Executor mExecutor;
+    final private Context mContext;
+    private boolean mIsRecording = false;
+    private AudioRecord mRecorder = null;
+    private File mOutputFile = null;
 
     RawRecorder(Context context) {
         mExecutor = Executors.newFixedThreadPool(8);
         mContext = context;
+    }
+
+    static private byte[] shortToByte(short[] shortData, int length) {
+        byte[] byteData = new byte[length * 2];
+        for (int i = 0; i < length; i++) {
+            byteData[i * 2] = (byte) (shortData[i] & 0xFF);
+            byteData[i * 2 + 1] = (byte) (shortData[i] >> 8);
+        }
+        return byteData;
     }
 
     private void initializeRecorder() {
@@ -51,15 +59,6 @@ public final class RawRecorder {
         }
         mRecorder.startRecording();
         mIsRecording = true;
-    }
-
-    static private byte[] shortToByte(short[] shortData, int length) {
-        byte[] byteData = new byte[length * 2];
-        for (int i = 0; i < length; i++) {
-            byteData[i * 2] = (byte) (shortData[i] & 0xFF);
-            byteData[i * 2 + 1] = (byte) (shortData[i] >> 8);
-        }
-        return byteData;
     }
 
     private void writeWavHeader(FileOutputStream outputStream) throws IOException {

@@ -7,7 +7,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.vosk.Model;
 import org.vosk.Recognizer;
-import org.vosk.android.RecognitionListener;
 import org.vosk.android.StorageService;
 
 import java.io.File;
@@ -18,19 +17,10 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public final class Vosk implements AudioModel {
+    private static final Models models = new Models();
+    private static Model active_model;
     private final Context mContext;
     final private Executor mExecutor = Executors.newFixedThreadPool(8);
-
-    private static final class Models {
-        public Model english;
-        public Model turkish;
-        public Model russian;
-        public Model japanese;
-    }
-
-    private static final Models models = new Models();
-
-    private static Model active_model;
 
     Vosk(Context context) {
         mContext = context;
@@ -46,9 +36,7 @@ public final class Vosk implements AudioModel {
                         active_model = model;
                     }
                 },
-                (exception) -> {
-                    Log.e("Vosk", "Cannot initialize English model", exception);
-                }
+                (exception) -> Log.e("Vosk", "Cannot initialize English model", exception)
         );
         StorageService.unpack(mContext, "model-small-tr", "model",
                 (model) -> {
@@ -57,9 +45,7 @@ public final class Vosk implements AudioModel {
                         active_model = model;
                     }
                 },
-                (exception) -> {
-                    Log.e("Vosk", "Cannot initialize Turkish model", exception);
-                }
+                (exception) -> Log.e("Vosk", "Cannot initialize Turkish model", exception)
         );
         StorageService.unpack(mContext, "model-small-ru", "model",
                 (model) -> {
@@ -68,9 +54,7 @@ public final class Vosk implements AudioModel {
                         active_model = model;
                     }
                 },
-                (exception) -> {
-                    Log.e("Vosk", "Cannot initialize Russian model", exception);
-                }
+                (exception) -> Log.e("Vosk", "Cannot initialize Russian model", exception)
         );
         StorageService.unpack(mContext, "model-small-ja", "model",
                 (model) -> {
@@ -79,9 +63,7 @@ public final class Vosk implements AudioModel {
                         active_model = model;
                     }
                 },
-                (exception) -> {
-                    Log.e("Vosk", "Cannot initialize Japanese model", exception);
-                }
+                (exception) -> Log.e("Vosk", "Cannot initialize Japanese model", exception)
         );
     }
 
@@ -125,56 +107,10 @@ public final class Vosk implements AudioModel {
         });
     }
 
-    static private class RecognitionCallback implements RecognitionListener {
-        private final Consumer<String> mCallback;
-        private String mResult = "";
-
-        RecognitionCallback(Consumer<String> callback) {
-            mCallback = callback;
-        }
-
-        @Override
-        public void onPartialResult(String transcription) {
-//            Log.d("Vosk", "Partial: " + transcription);
-            try {
-                var transcriptionJson = new JSONObject(transcription);
-                mResult += transcriptionJson.getString("partial");
-            } catch (JSONException e) {
-                onError(e);
-            }
-        }
-
-        @Override
-        public void onResult(String transcription) {
-//            Log.d("Vosk", "Result: " + transcription);
-            try {
-                var transcriptionJson = new JSONObject(transcription);
-                mResult += transcriptionJson.getString("text");
-            } catch (JSONException e) {
-                onError(e);
-            }
-        }
-
-        @Override
-        public void onFinalResult(String transcription) {
-//            Log.d("Vosk", "Final: " + transcription);
-            try {
-                var transcriptionJson = new JSONObject(transcription);
-                mResult += transcriptionJson.getString("text");
-            } catch (JSONException e) {
-                onError(e);
-            }
-            mCallback.accept(mResult);
-        }
-
-        @Override
-        public void onError(Exception e) {
-            Log.e("Vosk", "Error in recognition", e);
-        }
-
-        @Override
-        public void onTimeout() {
-            Log.w("Vosk", "Timeout in recognition");
-        }
+    private static final class Models {
+        public Model english;
+        public Model turkish;
+        public Model russian;
+        public Model japanese;
     }
 }

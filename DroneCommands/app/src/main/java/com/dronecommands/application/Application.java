@@ -8,14 +8,13 @@ import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 
 public final class Application {
+    public static WeakReference<Activity> currentActivity = null;
+
     public static String getAsset(Context context, String filename) throws IOException {
         final var assetManager = context.getAssets();
         try (var input = assetManager.open(filename)) {
             final var data = input.readAllBytes();
-            final var ret = new String(data, StandardCharsets.UTF_8);
-            return ret;
+            return new String(data, StandardCharsets.UTF_8);
         }
     }
-
-    public static WeakReference<Activity> currentActivity = null;
 }

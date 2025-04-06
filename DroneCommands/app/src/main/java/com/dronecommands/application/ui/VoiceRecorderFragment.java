@@ -17,14 +17,8 @@ import com.dronecommands.R;
 import com.dronecommands.voice.VoiceRecorder;
 
 public final class VoiceRecorderFragment extends Fragment {
-    final private AppCompatActivity _mainActivity;
-
-    private static class Permissions {
-        public boolean audio = false;
-//        public boolean storage = false;
-    }
-
     final Permissions permissions;
+    final private AppCompatActivity _mainActivity;
 
     public VoiceRecorderFragment(AppCompatActivity mainActivity) {
         _mainActivity = mainActivity;
@@ -82,5 +76,10 @@ public final class VoiceRecorderFragment extends Fragment {
     public void onPause() {
         super.onPause();
         VoiceRecorder.Instance.stopRecording();
+    }
+
+    private static class Permissions {
+        public boolean audio = false;
+//        public boolean storage = false;
     }
 }

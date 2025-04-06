@@ -12,12 +12,6 @@ public final class TelloControl {
     private Tello tello;
     private TelloController controller;
 
-    public interface DroneCommandCallback {
-        void onSuccess(String message);
-
-        void onError(String errorMessage);
-    }
-
     public void connect(DroneCommandCallback callback) {
         new Thread(() -> {
             try {
@@ -98,5 +92,11 @@ public final class TelloControl {
         if (tello != null) {
             tello.shutdownGracefully();
         }
+    }
+
+    public interface DroneCommandCallback {
+        void onSuccess(String message);
+
+        void onError(String errorMessage);
     }
 }

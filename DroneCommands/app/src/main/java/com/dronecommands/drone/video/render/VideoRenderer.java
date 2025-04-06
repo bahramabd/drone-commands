@@ -15,13 +15,13 @@ import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 public final class VideoRenderer implements GLSurfaceView.Renderer {
+    final Context context;
+    final VideoProvider provider;
+    final VideoSurface surface;
     Shader squareShader;
     Renderable square;
     Texture videoTexture;
-    final Context context;
     long frame = 0;
-    final VideoProvider provider;
-    final VideoSurface surface;
 
     public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) {
         this.context = context;

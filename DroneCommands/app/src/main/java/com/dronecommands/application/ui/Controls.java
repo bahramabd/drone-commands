@@ -24,37 +24,6 @@ public final class Controls extends Fragment {
     private Button connectButton, takeoffButton, landButton, enableVideoButton, getBatteryButton, rotateButton;
     private TextureView videoTextureView;
 
-    private static class Logger implements TelloControl.DroneCommandCallback {
-        private final @Nullable Consumer<String> success_cb;
-        private final @Nullable Consumer<String> error_cb;
-
-        public Logger() {
-            success_cb = null;
-            error_cb = null;
-        }
-
-        public Logger(@Nullable Consumer<String> success_callback, @Nullable Consumer<String> error_callback) {
-            success_cb = success_callback;
-            error_cb = error_callback;
-        }
-
-        @Override
-        public void onSuccess(String message) {
-            Log.d("TELLO", message);
-            if (success_cb != null) {
-                success_cb.accept(message);
-            }
-        }
-
-        @Override
-        public void onError(String errorMessage) {
-            Log.e("TELLO", errorMessage);
-            if (error_cb != null) {
-                error_cb.accept(errorMessage);
-            }
-        }
-    }
-
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -105,5 +74,36 @@ public final class Controls extends Fragment {
         enableVideoButton.setEnabled(true);
         getBatteryButton.setEnabled(true);
         rotateButton.setEnabled(true);
+    }
+
+    private static class Logger implements TelloControl.DroneCommandCallback {
+        private final @Nullable Consumer<String> success_cb;
+        private final @Nullable Consumer<String> error_cb;
+
+        public Logger() {
+            success_cb = null;
+            error_cb = null;
+        }
+
+        public Logger(@Nullable Consumer<String> success_callback, @Nullable Consumer<String> error_callback) {
+            success_cb = success_callback;
+            error_cb = error_callback;
+        }
+
+        @Override
+        public void onSuccess(String message) {
+            Log.d("TELLO", message);
+            if (success_cb != null) {
+                success_cb.accept(message);
+            }
+        }
+
+        @Override
+        public void onError(String errorMessage) {
+            Log.e("TELLO", errorMessage);
+            if (error_cb != null) {
+                error_cb.accept(errorMessage);
+            }
+        }
     }
 }

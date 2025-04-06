@@ -9,14 +9,6 @@ public final class Shader {
         program = loadProgram(vertex, fragment);
     }
 
-    public void use() {
-        GLES30.glUseProgram(program);
-    }
-
-    public int getUniformLocation(String name) {
-        return GLES30.glGetUniformLocation(program, name);
-    }
-
     static int loadShader(int type, String code) {
         var shader = GLES30.glCreateShader(type);
         GLES30.glShaderSource(shader, code);
@@ -50,5 +42,13 @@ public final class Shader {
         }
 
         return program;
+    }
+
+    public void use() {
+        GLES30.glUseProgram(program);
+    }
+
+    public int getUniformLocation(String name) {
+        return GLES30.glGetUniformLocation(program, name);
     }
 }

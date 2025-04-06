@@ -17,14 +17,9 @@ import java.nio.file.Files;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class HttpRequest {
-    public static class Response {
-        public int code;
-        public String data;
-    }
-
-    private final HttpsURLConnection connection;
     private static final String crlf = "\r\n";
     private static final String dashes = "--";
+    private final HttpsURLConnection connection;
 
     public HttpRequest(@NonNull String target, @NonNull String method) throws IOException {
         var url = new URL(target);
@@ -97,7 +92,7 @@ public final class HttpRequest {
         ret.code = connection.getResponseCode();
         Log.d("HttpResponse", "Response code is " + ret.code);
         BufferedInputStream buf;
-        if(!(200 <= ret.code && ret.code < 300)) {
+        if (!(200 <= ret.code && ret.code < 300)) {
             buf = new BufferedInputStream(connection.getErrorStream());
         } else {
             buf = new BufferedInputStream(connection.getInputStream());
@@ -109,9 +104,14 @@ public final class HttpRequest {
 
     public Response getSuccessfulResponse() throws IOException, RuntimeException {
         final var response = getResponse();
-        if(!(200 <= response.code && response.code < 300)) {
+        if (!(200 <= response.code && response.code < 300)) {
             throw new RuntimeException(response.data);
         }
         return response;
+    }
+
+    public static class Response {
+        public int code;
+        public String data;
     }
 }

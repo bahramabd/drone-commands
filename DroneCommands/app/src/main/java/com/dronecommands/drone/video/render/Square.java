@@ -6,10 +6,6 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 public final class Square implements Renderable {
-    final int vbo;
-    final int ebo;
-    final int vao;
-
     static final float[] coords = {
             -1.0f, -1.0f, 0.0f, 0.0f, // Bottom left
             +1.0f, -1.0f, 1.0f, 0.0f, // Bottom right
@@ -20,10 +16,12 @@ public final class Square implements Renderable {
             0, 1, 2,
             2, 3, 0,
     };
-
     static final int COORDS_PER_VERTEX = 2;
     static final int TEXCOORDS_PER_VERTEX = 2;
     static final int VERTEX_STRIDE = (COORDS_PER_VERTEX + TEXCOORDS_PER_VERTEX) * 4;
+    final int vbo;
+    final int ebo;
+    final int vao;
 
     public Square() {
         var buf = ByteBuffer.allocateDirect(coords.length * 4);

@@ -16,15 +16,9 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public final class Gladia implements AudioModel {
-    private static class TranscribeResponse {
-        public String id;
-        public String resultUrl;
-    }
-
+    final private static String mApiKey = "0738a651-7815-429b-a409-97393ef38164";
     final private Executor mExecutor = Executors.newFixedThreadPool(8);
     private String language = null;
-
-    final private static String mApiKey = "0738a651-7815-429b-a409-97393ef38164";
 
     private String uploadFile(@NonNull File file) throws IOException, JSONException {
         final var boundary = "===" + System.currentTimeMillis() + "===";
@@ -113,5 +107,10 @@ public final class Gladia implements AudioModel {
     @Override
     public void setLanguage(String language) {
         this.language = language.equals("detect") ? null : language;
+    }
+
+    private static class TranscribeResponse {
+        public String id;
+        public String resultUrl;
     }
 }
