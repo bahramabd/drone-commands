@@ -3,6 +3,7 @@ package com.dronecommands.application.ui;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,9 +15,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.dronecommands.R;
+import com.dronecommands.algorithm.Text;
 import com.dronecommands.application.SettingsManager;
-
-import java.util.Arrays;
 
 public class SearchFragment extends Fragment {
     @Nullable
@@ -30,8 +30,7 @@ public class SearchFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         final var allSettingsListView = (LinearLayout) view.findViewById(R.id.all_settings_list);
-        final var allSettings = SettingsManager.Instance.addAllSettings(allSettingsListView);
-        final boolean[] b = {false};
+        final SettingsManager.SettingWithUi[][] allSettings = {SettingsManager.Instance.addAllSettings(allSettingsListView)};
 
         final var searchBox = (EditText) view.findViewById(R.id.search_box);
         searchBox.addTextChangedListener(new TextWatcher() {
@@ -41,16 +40,23 @@ public class SearchFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                allSettingsListView.removeAllViews();
-                Arrays.sort(allSettings,
-                        b[0]
-                                ? (a, b) -> a.name().compareTo(b.name())
-                                : (a, b) -> b.name().compareTo(a.name())
+                final var distances = Text.textDistances(
+                        s.toString(),
+                        allSettings[0],
+                        SettingsManager.SettingWithUi::description,
+                        new Text.LevenshteinDistance(
+                                c -> 0,
+                                c -> 1,
+                                (a, b) -> 1,
+                                false
+                        )
                 );
-                for (final var setting : allSettings) {
-                    allSettingsListView.addView(setting.container());
+                allSettingsListView.removeAllViews();
+                distances.sort(Text.DistancePair::compareTo);
+                for (final var distance_setting : distances) {
+                    allSettingsListView.addView(distance_setting.data().container());
+                    Log.d("DISTANCE", "Distance to " + distance_setting.data().name() + ": " + distance_setting.distance());
                 }
-                b[0] = !b[0];
             }
 
             @Override
