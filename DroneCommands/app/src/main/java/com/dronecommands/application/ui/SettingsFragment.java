@@ -28,7 +28,15 @@ public class SettingsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         final var activity = Application.currentActivity.get();
-        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+
+        final var searchButton = view.findViewById(R.id.settings_search_button);
+        searchButton.setOnClickListener(v -> activity.getSupportFragmentManager()
+                .beginTransaction()
+                .remove(this)
+                .replace(R.id.main, new SearchFragment())
+                .addToBackStack(null)
+                .commit());
 
         final var voiceSettingsButton = view.findViewById(R.id.voice_settings_button);
         voiceSettingsButton.setOnClickListener(v -> activity.getSupportFragmentManager()
