@@ -28,15 +28,34 @@ public class SearchFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        final var allSettingsListView = (LinearLayout)view.findViewById(R.id.all_settings_list);
 
         final var allSettingsListView = (LinearLayout) view.findViewById(R.id.all_settings_list);
         final var allSettings = SettingsManager.Instance.addAllSettings(allSettingsListView);
+        final boolean[] b = {false};
 
-        for(int i = 0; i < 100; i++) {
-            final var txt = new TextView(view.getContext());
-            txt.setText("zort: " + i);
-            allSettingsListView.addView(txt);
-        }
+        final var searchBox = (EditText) view.findViewById(R.id.search_box);
+        searchBox.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                allSettingsListView.removeAllViews();
+                Arrays.sort(allSettings,
+                        b[0]
+                                ? (a, b) -> a.name().compareTo(b.name())
+                                : (a, b) -> b.name().compareTo(a.name())
+                );
+                for (final var setting : allSettings) {
+                    allSettingsListView.addView(setting.container());
+                }
+                b[0] = !b[0];
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
     }
 }
