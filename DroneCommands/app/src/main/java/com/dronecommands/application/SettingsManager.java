@@ -1,10 +1,15 @@
 package com.dronecommands.application;
 
 import android.content.Context;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -30,15 +35,10 @@ public enum SettingsManager {
                             "Video",
                             new TreeMap<>(Map.of(
                                     "framerate",
-                                    new MultiChoice(
+                                    new Integer(
                                             "Framerate",
                                             "The framerate of the drone video",
-                                            "30",
-                                            new TreeMap<>(Map.of(
-                                                    "30", new MultiChoice.Choice("30", ""),
-                                                    "60", new MultiChoice.Choice("60", "")
-                                            )),
-                                            null
+                                            i -> Log.d("CALLBACK", "Framerate is " + i)
                                     )
                             ))
                     )
@@ -185,7 +185,7 @@ public enum SettingsManager {
 
     }
 
-    public static abstract sealed class Setting permits MultiChoice {
+    public static abstract sealed class Setting permits MultiChoice, Integer {
         final String name;
         final String description;
         final Consumer<Object> onChange;
@@ -200,6 +200,48 @@ public enum SettingsManager {
                 @NonNull final LinearLayout line,
                 @NonNull final Context context
         );
+    }
+
+    public static final class Integer extends Setting {
+        int value;
+
+        public Integer(String name, String description, Consumer<Object> onChange) {
+            super(name, description, onChange);
+        }
+
+        public int getValue() {
+            return value;
+        }
+
+        @Override
+        public void add(@NonNull LinearLayout line, @NonNull Context context) {
+            final var editBox = new EditText(context);
+            editBox.setInputType(InputType.TYPE_CLASS_NUMBER);
+            line.addView(editBox);
+            final var editBoxLayout = editBox.getLayoutParams();
+            editBoxLayout.width = 0;
+            editBoxLayout.height = LinearLayout.LayoutParams.MATCH_PARENT;
+            ((LinearLayout.LayoutParams) editBoxLayout).weight = 0.3f;
+
+            editBox.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    final var ss = s.toString();
+                    value = ss.isEmpty() ? 0 : java.lang.Integer.parseInt(s.toString());
+                    if (onChange != null) {
+                        onChange.accept(value);
+                    }
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                }
+            });
+        }
     }
 
     public static final class MultiChoice extends Setting {
