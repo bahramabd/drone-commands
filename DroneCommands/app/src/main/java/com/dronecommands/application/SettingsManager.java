@@ -15,6 +15,8 @@ import androidx.annotation.Nullable;
 import com.dronecommands.R;
 import com.dronecommands.voice.VoiceRecorder;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
@@ -26,7 +28,7 @@ public enum SettingsManager {
             ))
     );
 
-    public final TreeMap<String, SettingsPage> pages;
+    final TreeMap<String, SettingsPage> pages;
 
     SettingsManager(TreeMap<String, SettingsPage> pages) {
         this.pages = pages;
@@ -50,19 +52,29 @@ public enum SettingsManager {
         }
     }
 
-    public final void refreshSettingsPage(
+    public final SettingWithUi[] addAllSettings(@NonNull final LinearLayout container) {
+        final var ret = new ArrayList<SettingWithUi>();
+        for (final var pageId : pages.keySet()) {
+            final var settings = refreshSettingsPage(pageId, container);
+            ret.addAll(Arrays.asList(settings));
+        }
+        return ret.toArray(new SettingWithUi[0]);
+    }
+
+    public final @Nullable SettingWithUi[] refreshSettingsPage(
             @NonNull final String pageId,
             @NonNull final LinearLayout container
     ) {
         final var context = Application.currentActivity.get();
         if (context == null) {
-            return;
+            return null;
         }
         final var page = pages.get(pageId);
         if (page == null) {
             throw new IllegalArgumentException(pageId + " is not a valid page id");
         }
         container.removeAllViews();
+        final var ret = new ArrayList<SettingWithUi>();
         for (final var setting : page.settings().values()) {
             final var line = new LinearLayout(context);
             container.addView(line);
@@ -96,7 +108,13 @@ public enum SettingsManager {
             desc.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
 
             setting.add(line, context);
+            ret.add(new SettingWithUi(setting.name, setting.description, line));
         }
+        return ret.toArray(new SettingWithUi[0]);
+    }
+
+    public record SettingWithUi(String name, String description, LinearLayout container) {
+
     }
 
     public static abstract sealed class Setting permits MultiChoice {
