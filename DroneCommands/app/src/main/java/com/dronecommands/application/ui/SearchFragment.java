@@ -31,11 +31,11 @@ public class SearchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        Application.editDistanceCalculator = new Text.DamerauLevenshteinDistance(
+        Application.editDistanceCalculator = new Text.LevenshteinDistance(
                 c -> 0,
                 c -> 1,
                 (a, b) -> 1,
-                (a, b) -> 1,
+//                (a, b) -> 1,
                 false
         );
 

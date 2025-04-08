@@ -1,5 +1,7 @@
 package com.dronecommands.algorithm;
 
+import android.util.Log;
+
 import java.util.ArrayList;
 
 public final class Text {
@@ -23,7 +25,10 @@ public final class Text {
             TextGetter<T> getter,
             EditDistanceCalculator calculator
     ) {
-        return new DistancePair<>(calculator.calculate(query, getter.get(data)), data);
+        final var input = getter.get(data);
+        final var ret = new DistancePair<>(calculator.calculate(query, input), data);
+        Log.d("DISTANCE", "Distance to " + input + " is " + ret.distance());
+        return ret;
     }
 
     public interface EditDistanceCalculator {

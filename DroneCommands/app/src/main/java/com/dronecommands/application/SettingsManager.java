@@ -25,7 +25,23 @@ import java.util.stream.Collectors;
 public enum SettingsManager {
     Instance(
             new TreeMap<>(Map.of(
-                    "voice", VoiceRecorder.PAGE
+                    "voice", VoiceRecorder.PAGE,
+                    "video", new SettingsPage(
+                            "Video",
+                            new TreeMap<>(Map.of(
+                                    "framerate",
+                                    new MultiChoice(
+                                            "Framerate",
+                                            "The framerate of the drone video",
+                                            "30",
+                                            new TreeMap<>(Map.of(
+                                                    "30", new MultiChoice.Choice("30", ""),
+                                                    "60", new MultiChoice.Choice("60", "")
+                                            )),
+                                            null
+                                    )
+                            ))
+                    )
             ))
     );
 
@@ -56,12 +72,27 @@ public enum SettingsManager {
     public final ArrayList<SettingWithUi> createSettings(
             @Nullable final Transformer<SettingWithUi, Double> priorityCalculator
     ) {
-        final var ret = new ArrayList<SettingWithUi>();
+        final var settings = new ArrayList<SettingWithUi>();
         for (final var pageId : pages.keySet()) {
-            final var settings = createSettings(priorityCalculator, pageId);
-            ret.addAll(settings);
+            final var createdSettings = createSettings(null, pageId);
+            settings.addAll(createdSettings);
         }
-        return ret;
+        if (priorityCalculator != null) {
+            final var values = settings.stream()
+                    .map(setting -> new Text.DistancePair<>(priorityCalculator.transform(setting), setting))
+                    .collect(Collectors.toList());
+            values.sort(Text.DistancePair::compareTo);
+
+            final var ret = new ArrayList<SettingWithUi>();
+            ret.ensureCapacity(values.size());
+            for (final var value : values) {
+                ret.add(value.data());
+            }
+
+            return ret;
+        } else {
+            return settings;
+        }
     }
 
     @NonNull

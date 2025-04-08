@@ -50,6 +50,14 @@ public class SettingsFragment extends Fragment {
                 .replace(R.id.main, new VoiceSettingsFragment())
                 .addToBackStack(null)
                 .commit());
+
+        final var videoSettingsButton = view.findViewById(R.id.video_settings_button);
+        videoSettingsButton.setOnClickListener(v -> activity.getSupportFragmentManager()
+                .beginTransaction()
+                .remove(this)
+                .replace(R.id.main, new VideoSettingsFragment())
+                .addToBackStack(null)
+                .commit());
     }
 
     @Override
