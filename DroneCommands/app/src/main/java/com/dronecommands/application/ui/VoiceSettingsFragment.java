@@ -10,14 +10,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.dronecommands.R;
+import com.dronecommands.application.Application;
 import com.dronecommands.application.SettingsManager;
 
-public class VoiceSettingsFragment extends Fragment {
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
+import java.lang.ref.WeakReference;
 
+public class VoiceSettingsFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.voice_settings_view, container, false);
@@ -26,16 +24,16 @@ public class VoiceSettingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        SettingsManager.Instance.refreshSettingsPage("voice", view.findViewById(R.id.voice_settings_list));
+        Application.settingPage.push(new WeakReference<>(view.findViewById(R.id.voice_settings_list)));
+        SettingsManager.Instance.addSettingsToContainer(
+                SettingsManager.Instance.createSettings(null, "voice"),
+                Application.settingPage.peek().get()
+        );
     }
 
     @Override
-    public void onStop() {
-        super.onStop();
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
+    public void onDestroy() {
+        super.onDestroy();
+        Application.settingPage.pop();
     }
 }

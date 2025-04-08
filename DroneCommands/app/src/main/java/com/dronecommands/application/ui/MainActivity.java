@@ -41,22 +41,9 @@ public final class MainActivity extends AppCompatActivity {
         }
 
         Application.currentActivity = new WeakReference<>(this);
+        Application.settingPage.push(new WeakReference<>(null));
 
         VoiceRecorder.Instance.context = this;
-//
-//        final var settings_button = findViewById(R.id.settings_button);
-//
-//        final var controls = new Controls();
-//        final var voiceRecorderFragment = new VoiceRecorderFragment(this);
-//
-//        settings_button.setOnClickListener(v -> getSupportFragmentManager()
-//                        .beginTransaction()
-////                .replace(R.id.main, new SettingsFragment(this))
-//                        .remove(controls)
-//                        .remove(voiceRecorderFragment)
-//                        .addToBackStack(null)
-//                        .commit()
-//        );
 
         if (savedInstanceState == null) {
             getSupportFragmentManager()
@@ -64,5 +51,11 @@ public final class MainActivity extends AppCompatActivity {
                     .add(R.id.main, new MainFragment())
                     .commit();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Application.settingPage.pop();
     }
 }

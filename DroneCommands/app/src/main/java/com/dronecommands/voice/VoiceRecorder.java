@@ -77,20 +77,24 @@ public enum VoiceRecorder {
             case "vosk":
                 language.setChoices(VOSK_LANGUAGES);
                 language.setCurrentChoice("en");
-                context.runOnUiThread(() -> SettingsManager.Instance.refreshSettingsPage("voice", Application.currentActivity.get().findViewById(R.id.voice_settings_list)));
                 model = vosk_model;
                 model.setLanguage("en");
                 break;
             case "gladia":
                 language.setChoices(GLADIA_LANGUAGES);
                 language.setCurrentChoice("detect");
-                context.runOnUiThread(() -> SettingsManager.Instance.refreshSettingsPage("voice", Application.currentActivity.get().findViewById(R.id.voice_settings_list)));
                 model = gladia_model;
                 model.setLanguage("detect");
                 break;
             default:
                 throw new IllegalArgumentException("Unrecognized model " + newModel);
         }
+        context.runOnUiThread(
+                () -> SettingsManager.Instance.addSettingsToContainer(
+                        SettingsManager.Instance.createSettings(Application.settingPriorityCalculator(), "voice"),
+                        Application.settingPage.peek().get()
+                )
+        );
     }
 
     public void setLanguage(Object _new_language) {

@@ -13,6 +13,8 @@ import androidx.fragment.app.Fragment;
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
 
+import java.lang.ref.WeakReference;
+
 public class SettingsFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -27,6 +29,9 @@ public class SettingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        Application.settingPage.push(new WeakReference<>(null));
+
         final var activity = Application.currentActivity.get();
         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
@@ -45,5 +50,11 @@ public class SettingsFragment extends Fragment {
                 .replace(R.id.main, new VoiceSettingsFragment())
                 .addToBackStack(null)
                 .commit());
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        Application.settingPage.pop();
     }
 }

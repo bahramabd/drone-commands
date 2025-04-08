@@ -13,13 +13,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.dronecommands.R;
+import com.dronecommands.algorithm.Text;
 import com.dronecommands.voice.VoiceRecorder;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public enum SettingsManager {
     Instance(
@@ -52,35 +53,37 @@ public enum SettingsManager {
         }
     }
 
-    public final SettingWithUi[] addAllSettings(@NonNull final LinearLayout container) {
+    public final ArrayList<SettingWithUi> createSettings(
+            @Nullable final Transformer<SettingWithUi, Double> priorityCalculator
+    ) {
         final var ret = new ArrayList<SettingWithUi>();
         for (final var pageId : pages.keySet()) {
-            final var settings = refreshSettingsPage(pageId, container);
-            ret.addAll(Arrays.asList(settings));
+            final var settings = createSettings(priorityCalculator, pageId);
+            ret.addAll(settings);
         }
-        return ret.toArray(new SettingWithUi[0]);
+        return ret;
     }
 
-    public final @Nullable SettingWithUi[] refreshSettingsPage(
-            @NonNull final String pageId,
-            @NonNull final LinearLayout container
+    @NonNull
+    public final ArrayList<SettingWithUi> createSettings(
+            @Nullable final Transformer<SettingWithUi, Double> priorityCalculator,
+            @NonNull final String pageId
     ) {
         final var context = Application.currentActivity.get();
         if (context == null) {
-            return null;
+            return new ArrayList<>();
         }
+
         final var page = pages.get(pageId);
         if (page == null) {
             throw new IllegalArgumentException(pageId + " is not a valid page id");
         }
-        container.removeAllViews();
-        final var ret = new ArrayList<SettingWithUi>();
+
+        final var settings = new ArrayList<SettingWithUi>();
+        settings.ensureCapacity(page.settings().size());
+
         for (final var setting : page.settings().values()) {
             final var line = new LinearLayout(context);
-            container.addView(line);
-            final var lineLayout = line.getLayoutParams();
-            lineLayout.width = LinearLayout.LayoutParams.MATCH_PARENT;
-            lineLayout.height = LinearLayout.LayoutParams.WRAP_CONTENT;
             line.setOrientation(LinearLayout.HORIZONTAL);
 
             final var nameDescContainer = new LinearLayout(context);
@@ -108,9 +111,43 @@ public enum SettingsManager {
             desc.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
 
             setting.add(line, context);
-            ret.add(new SettingWithUi(setting.name, setting.description, line));
+            settings.add(new SettingWithUi(setting.name, setting.description, line));
         }
-        return ret.toArray(new SettingWithUi[0]);
+
+        if (priorityCalculator != null) {
+            final var values = settings.stream()
+                    .map(setting -> new Text.DistancePair<>(priorityCalculator.transform(setting), setting))
+                    .collect(Collectors.toList());
+            values.sort(Text.DistancePair::compareTo);
+
+            final var ret = new ArrayList<SettingWithUi>();
+            ret.ensureCapacity(values.size());
+            for (final var value : values) {
+                ret.add(value.data());
+            }
+
+            return ret;
+        } else {
+            return settings;
+        }
+    }
+
+    public final void addSettingsToContainer(
+            @NonNull final ArrayList<SettingWithUi> settings,
+            @NonNull final LinearLayout container
+    ) {
+        container.removeAllViews();
+        for (final var setting : settings) {
+            final var line = setting.container();
+            container.addView(line);
+            final var lineLayout = line.getLayoutParams();
+            lineLayout.width = LinearLayout.LayoutParams.MATCH_PARENT;
+            lineLayout.height = LinearLayout.LayoutParams.WRAP_CONTENT;
+        }
+    }
+
+    public interface Transformer<From, To> {
+        To transform(From source);
     }
 
     public record SettingWithUi(String name, String description, LinearLayout container) {
