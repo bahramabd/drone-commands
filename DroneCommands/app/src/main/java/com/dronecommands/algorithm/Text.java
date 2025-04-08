@@ -43,12 +43,58 @@ public final class Text {
         String get(T self);
     }
 
+    public record DamerauLevenshteinDistance(
+            SingleCostCalculator insertCost,
+            SingleCostCalculator deleteCost,
+            DoubleCostCalculator substituteCost,
+            DoubleCostCalculator transposeCost,
+            boolean caseSensitive
+    ) implements EditDistanceCalculator {
+        @Override
+        public double calculate(String a, String b) {
+            final var lengthA = a.length();
+            final var lengthB = b.length();
+            final var d = new double[lengthA + 1][lengthB + 1];
+
+            for (int i = 0; i < lengthA + 1; i++) {
+                d[i][0] = i;
+            }
+            for (int j = 0; j < lengthB + 1; j++) {
+                d[0][j] = j;
+            }
+
+            for (int i = 1; i <= lengthA; i++) {
+                for (int j = 1; j <= lengthB; j++) {
+                    final var ai = a.charAt(i - 1);
+                    final var bj = b.charAt(j - 1);
+
+                    final var cost = ai == bj ? 0 : substituteCost.calculate(ai, bj);
+                    d[i][j] = Math.min(Math.min(
+                                    d[i - 1][j] + deleteCost.calculate(ai),
+                                    d[i][j - 1] + insertCost.calculate(bj)
+                            ),
+                            d[i - 1][j - 1] + cost);
+                    if (i > 1 && j > 1) {
+                        final var aprev = a.charAt(i - 2);
+                        final var bprev = b.charAt(j - 2);
+                        if (ai == bprev && aprev == bj) {
+                            d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + transposeCost().calculate(ai, bj));
+                        }
+                    }
+                }
+            }
+
+            return d[lengthA][lengthB];
+        }
+    }
+
     public record LevenshteinDistance(
             SingleCostCalculator insertCost,
             SingleCostCalculator deleteCost,
             DoubleCostCalculator substituteCost,
             boolean caseSensitive
     ) implements EditDistanceCalculator {
+        @Override
         public double calculate(
                 final String source,
                 final String target
