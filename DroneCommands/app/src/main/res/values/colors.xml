@@ -2,4 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- New colors for tutorial highlights -->
+    <color name="colorPrimary">#6200EE</color> <!-- Vibrant Purple -->
+    <color name="colorAccent">#03DAC5</color>  <!-- Teal -->
+    <color name="colorHighlight">#FF4081</color> <!-- Pink highlight -->
+    <color name="colorTutorialBackground">#80000000
+    </color> <!-- Semi-transparent black (overlay) -->
+    <color name="colorTutorialCircle">#FFD54F</color> <!-- Soft Yellow for target circles -->
+
 </resources>
