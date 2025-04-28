@@ -37,6 +37,8 @@ dependencies {
     implementation libs.vosk.android
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
     implementation 'com.getkeepsafe.taptargetview:taptargetview:1.14.0'
+    implementation 'dev.langchain4j:langchain4j-open-ai:1.0.0-beta1'
+    implementation 'dev.langchain4j:langchain4j:1.0.0-beta1'
     implementation libs.appcompat
     implementation libs.material
     implementation libs.activity

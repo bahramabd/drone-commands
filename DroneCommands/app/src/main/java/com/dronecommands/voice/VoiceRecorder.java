@@ -9,8 +9,10 @@ import com.dronecommands.application.SettingsManager.MultiChoice;
 import com.dronecommands.application.SettingsManager.Setting;
 import com.dronecommands.application.SettingsManager.SettingsPage;
 import com.dronecommands.application.ui.MainActivity;
+import com.dronecommands.pipeline.OnlineConversionPipeline;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 public enum VoiceRecorder {
@@ -134,6 +136,9 @@ public enum VoiceRecorder {
                     if (context != null) {
                         final var textView = (TextView) context.findViewById(R.id.transcription_text);
                         textView.setText(transcription);
+
+                        // Run drone commands according to text
+                        new Thread(() -> Objects.requireNonNull(OnlineConversionPipeline.getInstance()).textToCommand(transcription)).start();
                     }
                 });
             });
