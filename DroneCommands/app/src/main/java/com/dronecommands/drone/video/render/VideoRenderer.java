@@ -1,10 +1,12 @@
 package com.dronecommands.drone.video.render;
 
 import android.content.Context;
+import android.graphics.RectF;
 import android.opengl.GLES30;
 import android.opengl.GLSurfaceView;
 import android.util.Log;
 
+import com.dronecommands.algorithm.ObjectDetection;
 import com.dronecommands.application.Application;
 import com.dronecommands.application.ui.VideoSurface;
 import com.dronecommands.drone.video.VideoProvider;
@@ -24,12 +26,14 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     Square frame;
     Texture videoTexture;
     long frameNumber = 0;
+    ObjectDetection detector;
     int width, height;
 
     public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) throws IOException {
         this.context = context;
         this.provider = provider;
         this.surface = surface;
+        this.detector = new ObjectDetection(context);
         this.width = surface.getWidth();
         this.height = surface.getHeight();
     }
@@ -73,10 +77,23 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         if (frameData == null) {
             return;
         }
+        final var detections = detector.detectHuman(frameData);
+        Log.d("Detection", "Detected " + detections.size() + " hyumans");
+        if (!detections.isEmpty()) {
+            final var detection = detections.get(0);
+            Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
+        }
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
         videoTexture.setTexture(frameData);
 
         square.render(new RenderData(squareShader, frameNumber, videoTexture, width, height));
+
+        frame.borderWidth(4);
+        for (final var detection : detections) {
+            final var r = detection.location();
+            frame.rect(new RectF(r.left / width, 1.0f - r.top / height, r.right / width, 1.0f - r.bottom / height));
+            frame.render(new RenderData(squareShader, frameNumber, null, width, height));
+        }
 
         frameNumber += 1;
     }

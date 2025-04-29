@@ -26,6 +26,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    buildFeatures {
+        mlModelBinding true
+    }
 
 //    tasks.withType(JavaCompile) {
 //        options.compilerArgs << "-Xlint:unchecked"
@@ -44,7 +47,11 @@ dependencies {
     implementation libs.activity
     implementation libs.constraintlayout
     implementation project(':models')
+    implementation libs.tensorflow.lite.support
+    implementation libs.tensorflow.lite.metadata
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    implementation libs.tensorflow.lite.support
+    implementation libs.tensorflow.lite.metadata
 }
