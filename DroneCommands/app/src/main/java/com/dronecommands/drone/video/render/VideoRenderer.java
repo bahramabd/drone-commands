@@ -41,7 +41,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
             Log.e("SHADER", "Shader creation error", e);
         }
         square = new Square();
-        videoTexture = new Texture(1280, 720);
+        videoTexture = new Texture(960, 720);
         provider.start();
 
         GLES30.glClearColor(1.0f, 0.0f, 1.0f, 1.0f);

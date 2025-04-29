@@ -33,6 +33,7 @@ public class DroneCommandExecutor {
         this.sessionManager = SessionManager.getInstance(context);
         this.drone = new WifiDroneFactory().build();
         connect();
+        setVideo(true);
         processCommandQueue();
     }
 
@@ -361,6 +362,16 @@ public class DroneCommandExecutor {
             commandHistory.remove(0);
         }
         Log.d(TAG, "Command Logged: " + command);
+    }
+
+    public void setVideo(boolean enabled) {
+        queueDroneCommand(() -> {
+            try {
+                drone.setStreaming(enabled);
+            } catch (Exception e) {
+                Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
+            }
+        });
     }
 
 }

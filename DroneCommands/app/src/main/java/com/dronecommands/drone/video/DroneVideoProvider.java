@@ -42,6 +42,7 @@ public class DroneVideoProvider implements VideoProvider {
     public void start() {
         try {
             socket = new DatagramSocket(VIDEO_PORT);
+            socket.setSoTimeout(5000);
 
             decoder = MediaCodec.createDecoderByType("video/avc");
             MediaFormat format = MediaFormat.createVideoFormat("video/avc", WIDTH, HEIGHT);

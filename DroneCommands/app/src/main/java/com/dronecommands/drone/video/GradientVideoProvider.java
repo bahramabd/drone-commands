@@ -1,22 +1,18 @@
 package com.dronecommands.drone.video;
 
-import android.app.Activity;
-
 import com.dronecommands.application.ui.VideoSurface;
 
 public class GradientVideoProvider implements VideoProvider {
     final int width;
     final int height;
-    final Activity activity;
     byte[] frame;
     long frameNumber = 0;
     VideoSurface surface;
     boolean running = false;
 
-    public GradientVideoProvider(int width, int height, Activity activity, VideoSurface surface) {
+    public GradientVideoProvider(int width, int height, VideoSurface surface) {
         this.width = width;
         this.height = height;
-        this.activity = activity;
         this.surface = surface;
     }
 

@@ -1,10 +1,10 @@
 package com.dronecommands.application.ui;
 
-import android.app.Activity;
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
 
+import com.dronecommands.drone.video.DroneVideoProvider;
 import com.dronecommands.drone.video.GradientVideoProvider;
 import com.dronecommands.drone.video.render.VideoRenderer;
 
@@ -17,7 +17,7 @@ public final class VideoSurface extends GLSurfaceView {
 
         Renderer renderer = new VideoRenderer(
                 context,
-                new GradientVideoProvider(1280, 720, (Activity) context, this),
+                new GradientVideoProvider(960, 720, this),
                 this
         );
         setRenderer(renderer);

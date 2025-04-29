@@ -18,6 +18,7 @@ public final class TelloControl {
                 tello = new Tello();
                 controller = tello.getController();
                 controller.enterSDKMode();
+                controller.enableVideoStream();
                 Log.d(TAG, "Connected to the drone and entered SDK mode");
                 callback.onSuccess("Connected to the drone!");
             } catch (Exception e) {
