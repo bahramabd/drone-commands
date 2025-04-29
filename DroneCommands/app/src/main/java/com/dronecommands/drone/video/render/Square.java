@@ -1,5 +1,6 @@
 package com.dronecommands.drone.video.render;
 
+import android.graphics.RectF;
 import android.opengl.GLES30;
 
 import java.nio.ByteBuffer;
@@ -22,6 +23,8 @@ public final class Square implements Renderable {
     final int vbo;
     final int ebo;
     final int vao;
+    RectF m_rect = new RectF(0.0f, 1.0f, 1.0f, 0.0f);
+    int m_borderWidth = 0;
 
     public Square() {
         var buf = ByteBuffer.allocateDirect(coords.length * 4);
@@ -81,6 +84,22 @@ public final class Square implements Renderable {
         GLES30.glBindVertexArray(0);
     }
 
+    public RectF rect() {
+        return m_rect;
+    }
+
+    public void rect(RectF r) {
+        m_rect = r;
+    }
+
+    public int borderWidth() {
+        return m_borderWidth;
+    }
+
+    public void borderWidth(int w) {
+        m_borderWidth = w;
+    }
+
     @Override
     public void render(RenderData data) {
         data.shader().use();
@@ -90,10 +109,17 @@ public final class Square implements Renderable {
 
         GLES30.glBindVertexArray(vao);
 
+        final var width = m_rect.right - m_rect.left;
+        final var height = m_rect.top - m_rect.bottom;
+
         final var color = data.shader().getUniformLocation("time");
         GLES30.glUniform1ui(color, (int) data.time());
         final var image = data.shader().getUniformLocation("image");
         GLES30.glUniform1i(image, 0);
+        final var rectangle = data.shader().getUniformLocation("rectangle");
+        GLES30.glUniform4f(rectangle, m_rect.left, m_rect.bottom, width, height);
+        final var border = data.shader().getUniformLocation("border_width");
+        GLES30.glUniform2f(border, (float) m_borderWidth / (width * data.width()), (float) m_borderWidth / (height * data.height()));
 
         GLES30.glDrawElements(GLES30.GL_TRIANGLES, elements.length, GLES30.GL_UNSIGNED_SHORT, 0);
 

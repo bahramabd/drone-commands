@@ -1,0 +1,83 @@
+Index: app/src/main/java/com/dronecommands/application/ui/VideoSurface.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.dronecommands.application.ui;\r\n\r\nimport android.content.Context;\r\nimport android.opengl.GLSurfaceView;\r\nimport android.util.AttributeSet;\r\n\r\nimport com.dronecommands.drone.video.DroneVideoProvider;\r\nimport com.dronecommands.drone.video.GradientVideoProvider;\r\nimport com.dronecommands.drone.video.VideoProvider;\r\nimport com.dronecommands.drone.video.render.VideoRenderer;\r\n\r\nimport java.io.IOException;\r\n\r\npublic final class VideoSurface extends GLSurfaceView {\r\n    VideoRenderer renderer;\r\n\r\n    public VideoSurface(Context context, AttributeSet attrs) throws IOException {\r\n        super(context, attrs);\r\n\r\n        setEGLContextClientVersion(2);\r\n        VideoProvider provider;\r\n        provider = new DroneVideoProvider(this);\r\n        provider = new GradientVideoProvider(960, 720, this);\r\n\r\n        renderer = new VideoRenderer(context, provider, this);\r\n        setRenderer(renderer);\r\n        setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);\r\n    }\r\n\r\n    public void start() {\r\n        renderer.start();\r\n    }\r\n\r\n    public void stop() {\r\n        renderer.stop();\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/dronecommands/application/ui/VideoSurface.java b/app/src/main/java/com/dronecommands/application/ui/VideoSurface.java
+--- a/app/src/main/java/com/dronecommands/application/ui/VideoSurface.java	(revision 5093bd21ba354a178f3223813cfa3694ac75ae8e)
++++ b/app/src/main/java/com/dronecommands/application/ui/VideoSurface.java	(date 1745956721865)
+@@ -19,8 +19,8 @@
+ 
+         setEGLContextClientVersion(2);
+         VideoProvider provider;
+-        provider = new DroneVideoProvider(this);
+         provider = new GradientVideoProvider(960, 720, this);
++        provider = new DroneVideoProvider(this);
+ 
+         renderer = new VideoRenderer(context, provider, this);
+         setRenderer(renderer);
+Index: app/src/main/java/com/dronecommands/drone/video/render/VideoRenderer.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.dronecommands.drone.video.render;\r\n\r\nimport android.content.Context;\r\nimport android.opengl.GLES30;\r\nimport android.opengl.GLSurfaceView;\r\nimport android.util.Log;\r\n\r\nimport com.dronecommands.application.Application;\r\nimport com.dronecommands.application.ui.VideoSurface;\r\nimport com.dronecommands.drone.video.VideoProvider;\r\n\r\nimport java.io.IOException;\r\n\r\nimport javax.microedition.khronos.egl.EGLConfig;\r\nimport javax.microedition.khronos.opengles.GL10;\r\n\r\npublic final class VideoRenderer implements GLSurfaceView.Renderer {\r\n    static final double ASPECT_RATIO = 960.0 / 720.0;\r\n    final Context context;\r\n    final VideoProvider provider;\r\n    final VideoSurface surface;\r\n    Shader squareShader;\r\n    Square square;\r\n    Square frame;\r\n    Texture videoTexture;\r\n    long frameNumber = 0;\r\n    int width, height;\r\n\r\n    public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) throws IOException {\r\n        this.context = context;\r\n        this.provider = provider;\r\n        this.surface = surface;\r\n        this.width = surface.getWidth();\r\n        this.height = surface.getHeight();\r\n    }\r\n\r\n    @Override\r\n    public void onSurfaceCreated(GL10 unused, EGLConfig config) {\r\n        try {\r\n            squareShader = new Shader(\r\n                    Application.getAsset(context, \"shaders/square.vert\"),\r\n                    Application.getAsset(context, \"shaders/square.frag\")\r\n            );\r\n            Log.d(\"SHADER\", \"Successfully created shaders\");\r\n        } catch (IOException e) {\r\n            Log.e(\"SHADER\", \"Shader creation error\", e);\r\n        }\r\n        square = new Square();\r\n        frame = new Square();\r\n        videoTexture = new Texture(960, 720);\r\n\r\n        final var renderHeight = this.height;\r\n        final var renderWidth = (int) (ASPECT_RATIO * this.height);\r\n        final var blackBoxWidth = this.width - renderWidth;\r\n        GLES30.glViewport(blackBoxWidth / 2, 0, renderWidth, renderHeight);\r\n        GLES30.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);\r\n    }\r\n\r\n    @Override\r\n    public void onSurfaceChanged(GL10 unused, int width, int height) {\r\n        this.width = width;\r\n        this.height = height;\r\n\r\n        final var renderHeight = this.height;\r\n        final var renderWidth = (int) (ASPECT_RATIO * this.height);\r\n        final var blackBoxWidth = this.width - renderWidth;\r\n        GLES30.glViewport(blackBoxWidth / 2, 0, renderWidth, renderHeight);\r\n    }\r\n\r\n    @Override\r\n    public void onDrawFrame(GL10 unused) {\r\n        final var frameData = provider.getFrame();\r\n        if (frameData == null) {\r\n            return;\r\n        }\r\n        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);\r\n        videoTexture.setTexture(frameData);\r\n\r\n        square.render(new RenderData(squareShader, frameNumber, videoTexture, width, height));\r\n\r\n        frameNumber += 1;\r\n    }\r\n\r\n    public void start() {\r\n        provider.start();\r\n    }\r\n\r\n    public void stop() {\r\n        provider.stop();\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/dronecommands/drone/video/render/VideoRenderer.java b/app/src/main/java/com/dronecommands/drone/video/render/VideoRenderer.java
+--- a/app/src/main/java/com/dronecommands/drone/video/render/VideoRenderer.java	(revision 5093bd21ba354a178f3223813cfa3694ac75ae8e)
++++ b/app/src/main/java/com/dronecommands/drone/video/render/VideoRenderer.java	(date 1745957009987)
+@@ -1,10 +1,12 @@
+ package com.dronecommands.drone.video.render;
+ 
+ import android.content.Context;
++import android.graphics.RectF;
+ import android.opengl.GLES30;
+ import android.opengl.GLSurfaceView;
+ import android.util.Log;
+ 
++import com.dronecommands.algorithm.ObjectDetection;
+ import com.dronecommands.application.Application;
+ import com.dronecommands.application.ui.VideoSurface;
+ import com.dronecommands.drone.video.VideoProvider;
+@@ -24,12 +26,14 @@
+     Square frame;
+     Texture videoTexture;
+     long frameNumber = 0;
++    ObjectDetection detector;
+     int width, height;
+ 
+     public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) throws IOException {
+         this.context = context;
+         this.provider = provider;
+         this.surface = surface;
++        this.detector = new ObjectDetection(context);
+         this.width = surface.getWidth();
+         this.height = surface.getHeight();
+     }
+@@ -73,11 +77,24 @@
+         if (frameData == null) {
+             return;
+         }
++        final var detections = detector.detectHuman(frameData);
++        Log.d("Detection", "Detected " + detections.size() + " hyumans");
++        if (!detections.isEmpty()) {
++            final var detection = detections.get(0);
++            Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
++        }
+         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
+         videoTexture.setTexture(frameData);
+ 
+         square.render(new RenderData(squareShader, frameNumber, videoTexture, width, height));
+ 
++        frame.borderWidth(4);
++        for (final var detection : detections) {
++            final var r = detection.location();
++            frame.rect(new RectF(r.left / width, 1.0f - r.top / height, r.right / width, 1.0f - r.bottom / height));
++            frame.render(new RenderData(squareShader, frameNumber, null, width, height));
++        }
++
+         frameNumber += 1;
+     }
+ 

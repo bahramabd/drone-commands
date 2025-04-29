@@ -19,8 +19,8 @@ public final class VideoSurface extends GLSurfaceView {
 
         setEGLContextClientVersion(2);
         VideoProvider provider;
-        provider = new DroneVideoProvider(this);
         provider = new GradientVideoProvider(960, 720, this);
+        provider = new DroneVideoProvider(this);
 
         renderer = new VideoRenderer(context, provider, this);
         setRenderer(renderer);
