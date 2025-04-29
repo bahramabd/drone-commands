@@ -83,14 +83,16 @@ public final class Square implements Renderable {
 
     @Override
     public void render(RenderData data) {
-        data.shader.use();
-        data.texture.use();
+        data.shader().use();
+        if (data.texture() != null) {
+            data.texture().use();
+        }
 
         GLES30.glBindVertexArray(vao);
 
-        final var color = data.shader.getUniformLocation("time");
-        GLES30.glUniform1ui(color, (int) data.time);
-        final var image = data.shader.getUniformLocation("image");
+        final var color = data.shader().getUniformLocation("time");
+        GLES30.glUniform1ui(color, (int) data.time());
+        final var image = data.shader().getUniformLocation("image");
         GLES30.glUniform1i(image, 0);
 
         GLES30.glDrawElements(GLES30.GL_TRIANGLES, elements.length, GLES30.GL_UNSIGNED_SHORT, 0);

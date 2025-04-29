@@ -48,6 +48,18 @@ public class MainFragment extends Fragment {
         new MainTutorial().start();
     }
 
+    @Override
+    public void onPause() {
+        super.onPause();
+        ((VideoSurface)getView().findViewById(R.id.video_surface)).stop();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        ((VideoSurface)getView().findViewById(R.id.video_surface)).start();
+    }
+
     public static class MainTutorial extends Tutorial {
 
         private static boolean isTutorialShown = false;

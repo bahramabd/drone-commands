@@ -6,21 +6,32 @@ import android.util.AttributeSet;
 
 import com.dronecommands.drone.video.DroneVideoProvider;
 import com.dronecommands.drone.video.GradientVideoProvider;
+import com.dronecommands.drone.video.VideoProvider;
 import com.dronecommands.drone.video.render.VideoRenderer;
 
-public final class VideoSurface extends GLSurfaceView {
+import java.io.IOException;
 
-    public VideoSurface(Context context, AttributeSet attrs) {
+public final class VideoSurface extends GLSurfaceView {
+    VideoRenderer renderer;
+
+    public VideoSurface(Context context, AttributeSet attrs) throws IOException {
         super(context, attrs);
 
         setEGLContextClientVersion(2);
+        VideoProvider provider;
+        provider = new DroneVideoProvider(this);
+        provider = new GradientVideoProvider(960, 720, this);
 
-        Renderer renderer = new VideoRenderer(
-                context,
-                new GradientVideoProvider(960, 720, this),
-                this
-        );
+        renderer = new VideoRenderer(context, provider, this);
         setRenderer(renderer);
         setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
+    }
+
+    public void start() {
+        renderer.start();
+    }
+
+    public void stop() {
+        renderer.stop();
     }
 }
