@@ -1,17 +1,16 @@
 package com.dronecommands.algorithm;
 
+import android.graphics.Bitmap;
 import android.media.Image;
 
 public final class Color {
-    public static byte[] convertYUV420ToRGB(Image image) {
+    public static Bitmap convertYUV420ToRGB(Image image) {
         if (image == null) {
             return null;
         }
 
         final int width = image.getWidth();
         final int height = image.getHeight();
-
-        final var rgbBuffer = new byte[width * height * 3]; // 3 channels
 
         final Image.Plane[] planes = image.getPlanes();
 
@@ -24,26 +23,32 @@ public final class Color {
         final int uvPixelStride = planes[1].getPixelStride();
 
         final var yBytes = new byte[yBuffer.remaining()];
-        yBuffer.get(yBytes);
         final var uBytes = new byte[uBuffer.remaining()];
-        uBuffer.get(uBytes);
         final var vBytes = new byte[vBuffer.remaining()];
+        yBuffer.get(yBytes);
+        uBuffer.get(uBytes);
         vBuffer.get(vBytes);
 
+        final var pixels = new int[width * height];
+
         for (int y = 0; y < height; y++) {
-            final int yPos = (height - 1 - y) * width;
-            final int uvPos = (height / 2 - 1 - y / 2) * uvRowStride;
+            final int yPos = (y) * width;
+            final int uvPos = (y / 2) * uvRowStride;
             for (int x = 0; x < width; x++) {
                 final int yIndex = y * yRowStride + x;
                 final int uvIndex = uvPos + (x / 2) * uvPixelStride;
 
                 final int Y = yBytes[yIndex] & 0xFF;
-                final int U = (uBytes[uvIndex] & 0xFF) - 128;
-                final int V = (vBytes[uvIndex] & 0xFF) - 128;
+                final int U = uBytes[uvIndex] & 0xFF;
+                final int V = vBytes[uvIndex] & 0xFF;
 
-                final int R_ = (int) (Y + 1.370705f * V);
-                final int G_ = (int) (Y - 0.337633f * U - 0.698001f * V);
-                final int B_ = (int) (Y + 1.732446f * U);
+                final int C = Math.max(0, Y - 16);
+                final int D = U - 128;
+                final int E = V - 128;
+
+                final int R_ = (298 * C + 409 * E + 128) >> 8;
+                final int G_ = (298 * C - 100 * D - 208 * E + 128) >> 8;
+                final int B_ = (298 * C + 516 * D + 128) >> 8;
 
                 final int R = Math.max(0, Math.min(R_, 255));
                 final int G = Math.max(0, Math.min(G_, 255));
@@ -51,11 +56,12 @@ public final class Color {
 
                 final int base = (yPos + x) * 3;
 
-                rgbBuffer[base] = (byte) R;
-                rgbBuffer[base + 1] = (byte) G;
-                rgbBuffer[base + 2] = (byte) B;
+                final int pixel = 0xFF000000 | (R << 16) | (G << 8) | B;
+                pixels[yPos + x] = pixel;
             }
         }
-        return rgbBuffer;
+
+        final var bitmap = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+        return bitmap;
     }
 }

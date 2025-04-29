@@ -1,5 +1,6 @@
 package com.dronecommands.drone.video;
 
+import android.graphics.Bitmap;
 import android.media.Image;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
@@ -22,7 +23,7 @@ public class DroneVideoProvider implements VideoProvider {
     private static final int WIDTH = 960;
     private static final int HEIGHT = 720;
     private final ArrayBlockingQueue<byte[]> nalQueue = new ArrayBlockingQueue<>(100);
-    private final ArrayBlockingQueue<byte[]> frameQueue = new ArrayBlockingQueue<>(2); // store 2 latest frames
+    private final ArrayBlockingQueue<Bitmap> frameQueue = new ArrayBlockingQueue<>(2); // store 2 latest frames
     private final ByteBuffer frameBuffer = ByteBuffer.allocate(1_000_000);
     private final byte[] startCode = {0, 0, 0, 1};
     VideoSurface surface;
@@ -42,7 +43,6 @@ public class DroneVideoProvider implements VideoProvider {
     public void start() {
         try {
             socket = new DatagramSocket(VIDEO_PORT);
-            socket.setSoTimeout(5000);
 
             decoder = MediaCodec.createDecoderByType("video/avc");
             MediaFormat format = MediaFormat.createVideoFormat("video/avc", WIDTH, HEIGHT);
@@ -84,13 +84,13 @@ public class DroneVideoProvider implements VideoProvider {
     }
 
     @Override
-    public byte[] getFrame() {
+    public Bitmap getFrame() {
         return frameQueue.poll(); // return frame or null if none available
     }
 
     private void receiveLoop() {
         try {
-            byte[] recvBuffer = new byte[2048];
+            byte[] recvBuffer = new byte[65536];
             DatagramPacket packet = new DatagramPacket(recvBuffer, recvBuffer.length);
 
             while (running) {
@@ -168,13 +168,13 @@ public class DroneVideoProvider implements VideoProvider {
                     Image image = decoder.getOutputImage(outputIndex);
                     if (image != null) {
                         // You will later convert this to RGB here
-                        byte[] imageFrame = Color.convertYUV420ToRGB(image);
+                        final Bitmap imageFrame = Color.convertYUV420ToRGB(image);
 
                         // Clear old frames if full
-                        if (!frameQueue.offer(imageFrame)) {
-                            frameQueue.poll();
-                            frameQueue.offer(imageFrame);
-                        }
+//                        if (!frameQueue.offer(imageFrame)) {
+//                            frameQueue.poll();
+                        frameQueue.offer(imageFrame);
+//                        }
 
                         image.close();
                         surface.requestRender();

@@ -1,8 +1,9 @@
 package com.dronecommands.drone.video.render;
 
+import android.graphics.Bitmap;
 import android.opengl.GLES30;
 
-import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 
 public class Texture {
     final int texture;
@@ -23,14 +24,20 @@ public class Texture {
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_REPEAT);
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
         GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_SWIZZLE_R, GLES30.GL_BLUE);
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_SWIZZLE_G, GLES30.GL_GREEN);
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_SWIZZLE_B, GLES30.GL_RED);
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_SWIZZLE_A, GLES30.GL_ALPHA);
+
         GLES30.glTexImage2D(
                 GLES30.GL_TEXTURE_2D,
                 0,
-                GLES30.GL_RGB,
+                GLES30.GL_RGBA,
                 width,
                 height,
                 0,
-                GLES30.GL_RGB,
+                GLES30.GL_RGBA,
                 GLES30.GL_UNSIGNED_BYTE,
                 null
         );
@@ -42,23 +49,24 @@ public class Texture {
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture);
     }
 
-    public void setTexture(byte[] new_data) {
+    public void setTexture(Bitmap new_data) {
         if (new_data == null) {
             return;
         }
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0);
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture);
-        final var buf = ByteBuffer.wrap(new_data);
+        final var pixels = new int[new_data.getWidth() * new_data.getHeight()];
+        new_data.getPixels(pixels, 0, width, 0, 0,  width, height);
         GLES30.glTexSubImage2D(
                 GLES30.GL_TEXTURE_2D,
                 0,
                 0,
                 0,
-                width,
-                height,
-                GLES30.GL_RGB,
+                new_data.getWidth(),
+                new_data.getHeight(),
+                GLES30.GL_RGBA,
                 GLES30.GL_UNSIGNED_BYTE,
-                buf
+                IntBuffer.wrap(pixels)
         );
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, 0);
     }
