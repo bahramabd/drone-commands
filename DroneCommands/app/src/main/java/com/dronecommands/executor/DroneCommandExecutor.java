@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import dev.langchain4j.agent.tool.Tool;
@@ -31,9 +33,6 @@ public class DroneCommandExecutor {
     private DroneCommandExecutor(ToastHandler toastHandler, Context context) {
         this.toastHandler = toastHandler;
         this.sessionManager = SessionManager.getInstance(context);
-        this.drone = new WifiDroneFactory().build();
-        connect();
-        setVideo(true);
         processCommandQueue();
     }
 
@@ -53,13 +52,27 @@ public class DroneCommandExecutor {
         return instance;
     }
 
+    public void newDroneAndConnect() {
+        this.drone = new WifiDroneFactory().build();
+        connect();
+        setVideo(true);
+    }
+
     // Open the app without cellular internet since it prevents drone connection.
     // You can safely open it after drone connection is established.
     @Tool("Establish a new drone connection.")
-    private void connect() {
+    public void connect() {
         queueDroneCommand(() -> {
             try {
                 drone.connect();
+                TimerTask timerTask = new TimerTask() {
+                    @Override
+                    public void run() {
+                        getBattery();
+                    }
+                };
+                Timer timer = new Timer();
+                timer.schedule(timerTask, 5000, 5000);
                 Log.d(TAG, "Connected to drone. Battery level is " + drone.fetchBattery());
                 sessionManager.setDroneStatus("Idle");
             } catch (Exception e) {
@@ -330,6 +343,7 @@ public class DroneCommandExecutor {
     // This is called only ONCE!
     private synchronized void processCommandQueue() {
         new Thread(() -> {
+
             while (!Thread.interrupted()) {
                 Runnable command = commandQueue.poll();
                 if (command != null) {

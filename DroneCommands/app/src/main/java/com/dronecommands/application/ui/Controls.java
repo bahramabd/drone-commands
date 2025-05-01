@@ -14,7 +14,9 @@ import androidx.fragment.app.Fragment;
 
 import com.dronecommands.R;
 import com.dronecommands.drone.TelloControl;
+import com.dronecommands.executor.DroneCommandExecutor;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
 public final class Controls extends Fragment {
@@ -46,7 +48,9 @@ public final class Controls extends Fragment {
         rotateButton = view.findViewById(R.id.btn_rotate_cw);
         videoTextureView = view.findViewById(R.id.video_texture_view);
 
-        connectButton.setOnClickListener(v -> new Logger(m -> enableButtons(), null));
+        connectButton.setOnClickListener(v -> {
+            Objects.requireNonNull(DroneCommandExecutor.getInstance()).newDroneAndConnect();
+        });
 
         takeoffButton.setOnClickListener(v -> control.takeOff(new Logger()));
         landButton.setOnClickListener(v -> control.land(new Logger()));
