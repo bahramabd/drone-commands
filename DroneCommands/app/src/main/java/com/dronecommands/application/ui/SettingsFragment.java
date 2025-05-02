@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import com.dronecommands.application.ui.CustomCommandFragment;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -47,6 +48,14 @@ public class SettingsFragment extends Fragment {
                 .replace(R.id.main, new SearchFragment())
                 .addToBackStack(null)
                 .commit());
+        final var customCommandButton = view.findViewById(R.id.custom_command_button);
+        customCommandButton.setOnClickListener(v -> activity.getSupportFragmentManager()
+                .beginTransaction()
+                .remove(this)
+                .replace(R.id.main, new CustomCommandFragment())
+                .addToBackStack(null)
+                .commit());
+
 
         final var voiceSettingsButton = view.findViewById(R.id.voice_settings_button);
         voiceSettingsButton.setOnClickListener(v -> activity.getSupportFragmentManager()

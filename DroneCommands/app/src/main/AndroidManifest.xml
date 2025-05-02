@@ -31,6 +31,10 @@
         </activity>
         <activity android:name=".application.ui.SettingsActivity" />
         <activity android:name=".application.ui.VoiceSettingsActivity" />
+        <activity android:name=".customCommands.OrderSelectedActionsActivity" />
+
+        <activity android:name=".customCommands.ViewUserCommandsActivity" />
+        <activity android:name=".customCommands.AddUserCommandActivity" />
     </application>
 
 </manifest>

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "31726271765",
+    "project_id": "dronecommands",
+    "storage_bucket": "dronecommands.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:31726271765:android:ff574f7aa895d614ad3d1c",
+        "android_client_info": {
+          "package_name": "com.dronecommands"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIz1-RKCWtMXSk-Qk68jJJn4DF-Ny6aSs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:31726271765:android:983c47e4b6af9674ad3d1c",
+        "android_client_info": {
+          "package_name": "com.dronecommands.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIz1-RKCWtMXSk-Qk68jJJn4DF-Ny6aSs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

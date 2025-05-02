@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Make RecyclerView take remaining space -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/commandListRecycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Now button will be visible below -->
+    <Button
+        android:id="@+id/addCommandButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Command"
+        android:layout_marginTop="16dp" />
+</LinearLayout>

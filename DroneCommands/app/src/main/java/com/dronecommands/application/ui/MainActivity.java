@@ -2,6 +2,7 @@ package com.dronecommands.application.ui;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 
@@ -16,6 +17,8 @@ import com.dronecommands.application.Application;
 import com.dronecommands.customCommands.AvailableDroneActions;
 import com.dronecommands.executor.DroneCommandExecutor;
 import com.dronecommands.executor.ToastHandler;
+import com.dronecommands.logging.AppLogger;
+import com.dronecommands.logging.LogUploader;
 import com.dronecommands.pipeline.CustomToolBuilder;
 import com.dronecommands.pipeline.OnlineConversionPipeline;
 import com.dronecommands.voice.VoiceRecorder;
@@ -24,6 +27,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
@@ -138,5 +142,20 @@ public final class MainActivity extends AppCompatActivity {
         // Step DEBUG: assume caller gave this command
         // onlinePipeline.textToCommand("tada");
 
+    }
+    @Override
+    protected void onStop() {
+        super.onStop();
+        try {
+            File logFile = AppLogger.get().getLogFile();
+            if (logFile != null && logFile.exists()) {
+                // Upload to Firebase
+            } else {
+                Log.e("LogUploader", "File does not exist or is null");
+            }
+            LogUploader.uploadLogFile(this);
+        } catch (Exception e) {
+            Log.e("MainActivity", "Failed to upload log file", e);
+        }
     }
 }
