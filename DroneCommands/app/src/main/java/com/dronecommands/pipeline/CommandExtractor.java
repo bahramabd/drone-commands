@@ -25,11 +25,11 @@ public interface CommandExtractor {
     @UserMessage("""
             Call the related tools given to you in order. Here is an example input and how you should execute it:
             
-            {
-                commandSequence: [{commandName: "takeoff"},{commandName: "move", direction: "left", "cm": 5}]
-            }
             
-            Given this string, you should call these tools IN ORDER: takeoff(), land(MovementDirection.LEFT, 5).
+            [{"actionName": "takeoff"},{"actionName": "move", "parameters": {"direction": "left", "cm": 5}}]
+            
+            
+            Given this string, you should call these tools IN ORDER: takeoff(), move(MovementDirection.LEFT, 5).
             
             At the end simply output "Custom command call successful".
             

@@ -4,17 +4,19 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.dronecommands.pipeline.OnlineConversionPipeline;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class CommandStorageManager {
 
-    private static final String PREF_NAME = "user_defined_commands";
-    private static final String KEY_COMMAND_LIST = "command_list";
+    public static final String KEY_COMMAND_LIST = "command_list";
+    public static final String PREF_NAME = "user_defined_commands";
     private static final String TAG = "CommandStorageManager";
 
     private SharedPreferences sharedPreferences;
@@ -34,6 +36,13 @@ public class CommandStorageManager {
             if (commandList != null && sharedPreferences != null && gson != null) {
                 String json = gson.toJson(commandList);
                 sharedPreferences.edit().putString(KEY_COMMAND_LIST, json).apply();
+
+                // Pipelines should update their custom method data.
+                // Online pipeline updates their custom tool pairs.
+                Objects.requireNonNull(OnlineConversionPipeline.getInstance()).updateCustomTools(json);
+
+                // TODO Toghrul
+                //OfflineConversionPipeline.getInstance().updateCustomTools(json);
             }
         } catch (Exception e) {
             Log.e(TAG, "Error saving command list", e);
@@ -45,7 +54,8 @@ public class CommandStorageManager {
             if (sharedPreferences != null) {
                 String json = sharedPreferences.getString(KEY_COMMAND_LIST, null);
                 if (json != null && gson != null) {
-                    Type type = new TypeToken<List<UserDefinedCommand>>() {}.getType();
+                    Type type = new TypeToken<List<UserDefinedCommand>>() {
+                    }.getType();
                     List<UserDefinedCommand> list = gson.fromJson(json, type);
                     return (list != null) ? list : new ArrayList<>();
                 }

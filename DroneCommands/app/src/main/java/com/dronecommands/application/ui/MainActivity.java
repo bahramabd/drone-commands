@@ -1,5 +1,9 @@
 package com.dronecommands.application.ui;
 
+import static com.dronecommands.customCommands.CommandStorageManager.KEY_COMMAND_LIST;
+import static com.dronecommands.customCommands.CommandStorageManager.PREF_NAME;
+
+import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
@@ -14,7 +18,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
-import com.dronecommands.customCommands.AvailableDroneActions;
 import com.dronecommands.executor.DroneCommandExecutor;
 import com.dronecommands.executor.ToastHandler;
 import com.dronecommands.logging.AppLogger;
@@ -23,13 +26,8 @@ import com.dronecommands.pipeline.CustomToolBuilder;
 import com.dronecommands.pipeline.OnlineConversionPipeline;
 import com.dronecommands.voice.VoiceRecorder;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import java.io.File;
 import java.lang.ref.WeakReference;
-import java.util.List;
 
 public final class MainActivity extends AppCompatActivity {
     @Override
@@ -66,8 +64,9 @@ public final class MainActivity extends AppCompatActivity {
                     .commit();
         }
 
-        // This goes here, to activate online text to command conversion and execution.
-        new Thread(this::initPipeline).start();
+        // Initialize online pipeline
+        new Thread(this::initOnlinePipeline).start();
+
     }
 
     @Override
@@ -76,10 +75,9 @@ public final class MainActivity extends AppCompatActivity {
         Application.settingPage.pop();
     }
 
-
     // Initialize text to command pipeline and also command executor.
     // Use a separate thread to call this function.
-    private void initPipeline() {
+    private void initOnlinePipeline() {
 
         // Example usage:
         // Step 0: Create a toast handler (could not make it work)
@@ -96,53 +94,16 @@ public final class MainActivity extends AppCompatActivity {
         CustomToolBuilder toolBuilder = CustomToolBuilder.getInstance();
 
 
-        // Step 3.1 an example command named "tada" consisting of 3 SDK commands is added.
-        JSONObject jo = new JSONObject();
-        JSONObject rotateJson = new JSONObject();
-        JSONObject moveJson = new JSONObject();
-        JSONObject landJson = new JSONObject();
-        JSONArray ja = new JSONArray();
-
-        try {
-            rotateJson.put("commandName", "rotate");
-            rotateJson.put("direction", "clockwise");
-            rotateJson.put("degrees", "90");
-
-            moveJson.put("commandName", "move");
-            moveJson.put("direction", "left");
-            moveJson.put("cm", "55");
-
-            landJson.put("commandName", "land");
-
-            ja.put(rotateJson);
-            ja.put(moveJson);
-            ja.put(landJson);
-
-            jo.put("commandSequence", ja);
-
-            toolBuilder.addCustomTool("tada", jo.toString());
-
-            List<String> actions = AvailableDroneActions.getAllActions();
-            for (String action : actions) {
-                if (AvailableDroneActions.requiresParameter(action)) {
-                    List<String> params = AvailableDroneActions.getRequiredParameters(action);
-                    System.out.println(action + " requires: " + params);
-                } else {
-                    System.out.println(action + " requires no parameters.");
-                }
-            }
-
-        } catch (JSONException e) {
-            throw new RuntimeException(e);
-        }
+        toolBuilder.addCustomTools(
+                getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                        .getString(KEY_COMMAND_LIST, null)
+        );
 
         // Step 4: Create the extractor and our model is ready.
         onlinePipeline.createExtractor();
 
-        // Step DEBUG: assume caller gave this command
-        // onlinePipeline.textToCommand("tada");
-
     }
+
     @Override
     protected void onStop() {
         super.onStop();

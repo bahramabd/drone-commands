@@ -49,6 +49,7 @@ public class OnlineConversionPipeline implements ConversionPipeline {
     }
 
 
+    // Creates an extractor from scratch. Gets called at start, and at each command update.
     public void createExtractor() {
         // This is the interface that runs the model.
         extractor = AiServices.builder(CommandExtractor.class)
@@ -71,6 +72,12 @@ public class OnlineConversionPipeline implements ConversionPipeline {
     @Override
     public void runCustomCommandFromJson(String jsonString) {
         extractor.extractCommandFromJson(jsonString);
+    }
+
+    @Override
+    public void updateCustomTools(String commandJson) {
+        CustomToolBuilder.getInstance().addCustomTools(commandJson);
+        createExtractor();
     }
 
 }
