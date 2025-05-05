@@ -82,7 +82,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Drone takeoff")
-    private void takeoff() {
+    public void takeoff() {
         queueDroneCommand(() -> {
             try {
                 drone.takeoff();
@@ -96,7 +96,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Initiate drone landing.")
-    private void land() {
+    public void land() {
         queueDroneCommand(() -> {
             try {
                 drone.land();
@@ -112,7 +112,7 @@ public class DroneCommandExecutor {
 
     // TODO session manager
     @Tool("Executes a flip command.")
-    private void flip(FlipDirection direction) {
+    public void flip(FlipDirection direction) {
         // TODO Flip logic
         try {
             drone.flip(direction);
@@ -122,7 +122,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Returns the barometer value of the drone.")
-    private void getBarometer() {
+    public void getBarometer() {
 
         queueDroneCommand(() -> {
             try {
@@ -135,7 +135,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Returns the temperature of the drone.")
-    private void getTemp() {
+    public void getTemp() {
 
         queueDroneCommand(() -> {
             try {
@@ -148,7 +148,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Get height value of the drone.")
-    private void getHeight() {
+    public void getHeight() {
 
         queueDroneCommand(() -> {
             try {
@@ -161,7 +161,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Get battery level.")
-    private void getBattery() {
+    public void getBattery() {
         queueDroneCommand(() -> {
             try {
                 Log.d(TAG, "Battery level is " + drone.fetchBattery());
@@ -173,7 +173,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Get attitude values of the drone.")
-    private void getAttitude() {
+    public void getAttitude() {
 
         queueDroneCommand(() -> {
             try {
@@ -188,7 +188,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Get drone speed.")
-    private void getSpeed() {
+    public void getSpeed() {
 
         queueDroneCommand(() -> {
             try {
@@ -201,7 +201,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Get the motor time of the drone.")
-    private void getTime() {
+    public void getTime() {
 
         queueDroneCommand(() -> {
             try {
@@ -214,7 +214,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Executes a movement command.")
-    private void move(MovementDirection direction, short distance) {
+    public void move(MovementDirection direction, short distance) {
         if (distance < 20) {
             Log.d(TAG, "Minimum distance for " + direction + " movement is 20 cm");
             return;
@@ -250,7 +250,7 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Executes a rotation/turn command.")
-    private void rotate(TurnDirection direction, int degrees) {
+    public void rotate(TurnDirection direction, int degrees) {
         if (degrees < 1) {
             Log.d(TAG, "Minimum rotation " + direction + " is 1 degree");
             return;
@@ -282,7 +282,7 @@ public class DroneCommandExecutor {
 
 
     // TODO make it a tool
-    private void handleGoToCommand(String command) {
+    public void handleGoToCommand(String command) {
         String pointName = command.replace("go to ", "").trim();
 
         if (pointName.isEmpty()) {
