@@ -1,0 +1,210 @@
+{
+    "command": [
+        "enter sdk mode", 
+        "start sdk mode", 
+        "enable sdk",
+        "switch to sdk mode"
+    ],
+    "takeoff": [
+        "take off", 
+        "lift off", 
+        "start flying", 
+        "launch the drone", 
+        "initiate takeoff",
+        "ascend", 
+        "begin flight",
+        "take flight"
+    ],
+    "land": [
+        "land", 
+        "come down", 
+        "end flight", 
+        "stop flying", 
+        "descend",
+        "land the drone",
+        "bring it down"
+    ],
+    "streamon": [
+        "start video stream", 
+        "enable camera", 
+        "turn on video", 
+        "start streaming",
+        "begin streaming",
+        "turn on the feed",
+        "enable stream",
+        "activate streaming"
+    ],
+    "streamoff": [
+        "stop video stream", 
+        "disable camera", 
+        "turn off video", 
+        "stop streaming",
+        "end the feed",
+        "disable stream",
+        "deactivate streaming"
+    ],
+    "emergency": [
+        "emergency stop", 
+        "halt motors", 
+        "stop immediately", 
+        "emergency landing", 
+        "abort mission", 
+        "cut engines",
+        "stop"
+    ],
+    "up x": [
+        "ascend {x} centimeters", 
+        "ascend {x} cm", 
+        "go up {x} cm", 
+        "rise by {x} cm", 
+        "move upwards {x} cm",
+        "increase altitude by {x} cm",
+        "fly higher {x} cm",
+        "go up {x} meters"
+    ],
+    "down x": [
+        "descend {x} centimeters", 
+        "go down {x} cm", 
+        "move downwards {x} cm", 
+        "lower altitude by {x} cm",
+        "decrease altitude by {x} cm",
+        "fly lower {x} cm"
+    ],
+    "left x": [
+        "move left {x} cm", 
+        "go left {x} centimeters", 
+        "fly left {x} cm",
+        "shift left {x} cm",
+        "move to the left by {x} cm"
+    ],
+    "right x": [
+        "move right {x} cm", 
+        "go right {x} centimeters", 
+        "fly right {x} cm",
+        "shift right {x} cm",
+        "move to the right by {x} cm"
+    ],
+    "forward x": [
+        "move forward {x} cm", 
+        "fly ahead {x} centimeters", 
+        "advance {x} cm",
+        "push forward {x} cm",
+        "go ahead {x} cm"
+    ],
+    "back x": [
+        "move backward {x} cm", 
+        "fly back {x} centimeters", 
+        "reverse {x} cm",
+        "go backward {x} cm",
+        "move behind {x} cm"
+    ],
+    "cw x": [
+        "rotate clockwise {x} degrees", 
+        "turn right by {x} degrees", 
+        "spin clockwise {x} degrees",
+        "rotate right by {x} degrees",
+        "turn clockwise {x} degrees",
+        "turn right {x} degrees"
+    ],
+    "ccw x": [
+        "rotate counterclockwise {x} degrees", 
+        "turn left by {x} degrees", 
+        "spin counterclockwise {x} degrees",
+        "rotate left by {x} degrees",
+        "turn counterclockwise {x} degrees",
+        "turn left {x} degrees"
+    ],
+    "flip x": [
+        "flip {x}", 
+        "do a flip {x}", 
+        "perform a {x} flip",
+        "execute a flip {x}",
+        "flip in {x} direction"
+    ],
+    "go x y z speed": [
+        "fly to position (x, y, z) at speed _",
+        "move to (x, y, z) with speed _ cm per second",
+        "navigate to (x, y, z) at speed _",
+        "go to coordinates (x, y, z) with speed _ cm/s",
+        "move towards (x, y, z) at speed _"
+    ],
+    "stop": [
+        "hover", 
+        "stop and hover", 
+        "stay in place", 
+        "pause movement", 
+        "hold position", 
+        "freeze position",
+        "hover for x seconds"
+    ],
+    "curve x1 y1 z1 x2 y2 z2 speed": [
+        "fly in a curve from (x1, y1, z1) to (x2, y2, z2) at speed _",
+        "move in a curved path from (x1, y1, z1) to (x2, y2, z2) with speed _",
+        "navigate in a curve from (x1, y1, z1) to (x2, y2, z2) at _",
+        "perform a curved flight from (x1, y1, z1) to (x2, y2, z2) at speed _",
+        "fly curved trajectory to (x2, y2, z2) from (x1, y1, z1) with speed _"
+    ],
+    "mon": [
+        "enable mission pad detection", 
+        "turn on mission pad detection",
+        "activate mission pad detection"
+    ],
+    "moff": [
+        "disable mission pad detection", 
+        "turn off mission pad detection",
+        "deactivate mission pad detection"
+    ],
+    "mdirection x": [
+        "set mission pad direction to {x}", 
+        "change pad detection to {x}",
+        "adjust mission pad detection direction to {x}",
+        "set mission pad mode to {x}"
+    ],
+    "speed x": [
+        "set speed to {x} cm per second", 
+        "adjust speed to {x}",
+        "change the speed to {x}",
+        "set the drone's speed to {x}",
+        "speed up to {x} cm per second"
+    ],
+    "rc a b c d": [
+        "control remotely with a, b, c, d",
+        "set remote controller channels a, b, c, d",
+        "adjust the controller inputs to a, b, c, d",
+        "use remote control channels a, b, c, d"
+    ],
+    "battery?": [
+        "what's the battery level", 
+        "check battery status", 
+        "current battery percentage",
+        "how much battery do we have"
+    ],
+    "speed?": [
+        "what's the current speed", 
+        "check speed", 
+        "current speed",
+        "how fast are we going"
+    ],
+    "time?": [
+        "how long has it been flying", 
+        "current flight time", 
+        "total flight duration",
+        "how much flight time is left"
+    ],
+    "wifi?": [
+        "check Wi-Fi signal", 
+        "current Wi-Fi strength", 
+        "Wi-Fi status", 
+        "how strong is the Wi-Fi"
+    ],
+    "sdk?": [
+        "what's the sdk version", 
+        "current sdk version", 
+        "sdk version"
+    ],
+    "sn?": [
+        "what's the serial number", 
+        "get the serial number", 
+        "drone id"
+    ]
+}
