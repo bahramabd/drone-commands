@@ -9,6 +9,7 @@ import com.dronecommands.application.SettingsManager.MultiChoice;
 import com.dronecommands.application.SettingsManager.Setting;
 import com.dronecommands.application.SettingsManager.SettingsPage;
 import com.dronecommands.application.ui.MainActivity;
+import com.dronecommands.pipeline.OfflineConversionPipeline;
 import com.dronecommands.pipeline.OnlineConversionPipeline;
 
 import java.util.Map;
@@ -137,8 +138,16 @@ public enum VoiceRecorder {
                         final var textView = (TextView) context.findViewById(R.id.transcription_text);
                         textView.setText(transcription);
 
-                        // Run drone commands according to text
-                        new Thread(() -> Objects.requireNonNull(OnlineConversionPipeline.getInstance()).textToCommand(transcription)).start();
+                        String currentMode = SettingsManager.getMode();  // Retrieve the current mode
+
+                        if ("offline".equals(currentMode)) {
+                            // Initialize the offline pipeline
+//                          "takeoff, rotate 45 clockwise, move forward 50cm, and land"
+                            new Thread(() -> Objects.requireNonNull(OfflineConversionPipeline.getInstance()).textToCommand(transcription)).start();
+                        } else if ("online".equals(currentMode)) {
+                            // Initialize the online pipeline
+                            new Thread(() -> Objects.requireNonNull(OnlineConversionPipeline.getInstance()).textToCommand(transcription)).start();
+                        }
                     }
                 });
             });

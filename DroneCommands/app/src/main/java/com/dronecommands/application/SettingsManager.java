@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import com.dronecommands.application.ui.MainActivity;
+import java.lang.ref.WeakReference;
 
 public enum SettingsManager {
     Instance(
@@ -39,14 +41,41 @@ public enum SettingsManager {
                                             "Framerate",
                                             "The framerate of the drone video",
                                             i -> Log.d("CALLBACK", "Framerate is " + i)
+                                    ),
+                                    "mode", new MultiChoice(  // Add MultiChoice to the correct TreeMap
+                                            "Mode",
+                                            "Choose between online and offline models",
+                                            "offline",  // Default value for the setting
+                                            new TreeMap<>(Map.of(
+                                                    "online", new MultiChoice.Choice("Online", "Use online model for predictions"),
+                                                    "offline", new MultiChoice.Choice("Offline", "Use offline model for predictions")
+                                            )),
+                                            (newValue) -> {
+                                                // When mode is changed, save the setting and switch the model
+                                                Log.d("SettingsManager", "Mode changed to: " + newValue);
+                                                switchMode((String) newValue);  // Explicit cast to String
+                                            }
                                     )
                             ))
                     )
             ))
     );
 
-    final TreeMap<String, SettingsPage> pages;
 
+    final TreeMap<String, SettingsPage> pages;
+    private static String currentMode = "offline";  // Default mode
+    private static WeakReference<MainActivity> mainActivityReference;
+
+    public static void setMainActivityReference(MainActivity activity) {
+        mainActivityReference = new WeakReference<>(activity);
+    }
+
+    public static void notifyModeChange() {
+        if (mainActivityReference != null && mainActivityReference.get() != null) {
+            MainActivity mainActivity = mainActivityReference.get();
+            mainActivity.initializePipelineBasedOnMode();  // Call the method in MainActivity
+        }
+    }
     SettingsManager(TreeMap<String, SettingsPage> pages) {
         this.pages = pages;
     }
@@ -68,6 +97,26 @@ public enum SettingsManager {
             return null;
         }
     }
+
+    /**
+     * Switch between the online and offline models based on the mode
+     * @param mode The mode to switch to (either "online" or "offline")
+     */
+    public static void switchMode(String mode) {
+        currentMode = mode;
+        notifyModeChange();
+        // Optionally, save mode to SharedPreferences here
+        Log.d("SettingsManager", "Switched to " + mode + " mode.");
+    }
+
+    /**
+     * Get the current mode (online or offline)
+     * @return current mode
+     */
+    public static String getMode() {
+        return currentMode;
+    }
+
 
     public final ArrayList<SettingWithUi> createSettings(
             @Nullable final Transformer<SettingWithUi, Double> priorityCalculator
