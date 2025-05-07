@@ -29,6 +29,7 @@ public class DroneCommandExecutor {
     private final Map<String, DronePosition> locationMap = new HashMap<>(); // Stores named locations
     private final List<String> commandHistory = new ArrayList<>();
     private TelloDrone drone;
+    private Timer keepAliveTimer;
 
     // Once the executor is created, connection to the drone is established.
     private DroneCommandExecutor() {
@@ -57,11 +58,11 @@ public class DroneCommandExecutor {
             try {
                 drone.connect();
                 startKeepAliveTimer();
-                showToast("Connected!");
                 sessionManager.setDroneStatus("Idle");
+                showToast("Connected!");
             } catch (Exception e) {
-                showToast("Connection failed! Try again.");
                 Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
+                showToast("Connection failed! Try again.");
             }
         });
     }
@@ -72,11 +73,11 @@ public class DroneCommandExecutor {
             try {
                 drone.takeoff();
                 sessionManager.setDroneStatus("Flying");
-                Log.d(TAG, "Drone is taking off!");
+                showToast("Taking off!");
             } catch (Exception e) {
-                Log.d(TAG, "Takeoff failed! Reason: " + e.getMessage());
-                showToast("Takeoff failed!");
+                Log.e(TAG, "Takeoff failed! Reason: " + e.getMessage());
                 sessionManager.setDroneStatus("Idle");
+                showToast("Takeoff failed!");
             }
         });
     }
@@ -86,12 +87,13 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 drone.land();
-                Log.d(TAG, "Drone is landing!");
                 sessionManager.setDroneStatus("Idle");
+                showToast("Landing!");
 
             } catch (Exception e) {
-                Log.d(TAG, "Landing failed! Reason: " + e.getMessage());
+                Log.e(TAG, "Landing failed! Reason: " + e.getMessage());
                 sessionManager.setDroneStatus("Flying");
+                showToast("Could not land!");
             }
         });
     }
@@ -103,7 +105,8 @@ public class DroneCommandExecutor {
         try {
             drone.flip(direction);
         } catch (Exception e) {
-            Log.d(TAG, "Error executing a flip command! Reason: " + e.getMessage());
+            Log.e(TAG, "Error executing a flip command! Reason: " + e.getMessage());
+            showToast("Flip failed!");
         }
     }
 
@@ -112,9 +115,10 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                Log.d(TAG, "Barometer value is " + drone.fetchBarometer());
+                showToast("Barometer value is " + drone.fetchBarometer());
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get barometer value! Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get barometer value! Reason: " + e.getMessage());
+                showToast("Failed to get barometer value!");
             }
         });
 
@@ -125,9 +129,10 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                Log.d(TAG, "Temperature: " + drone.fetchTemperature());
+                showToast("Temperature: " + drone.fetchTemperature());
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get temperature! Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get temperature! Reason: " + e.getMessage());
+                showToast("Failed to get temperature!");
             }
         });
 
@@ -138,9 +143,10 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                Log.d(TAG, "Drone height: " + drone.fetchHeight());
+                showToast("Drone height: " + drone.fetchHeight());
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get height value! Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get height value! Reason: " + e.getMessage());
+                showToast("Failed to get height value!");
             }
 
         });
@@ -150,9 +156,10 @@ public class DroneCommandExecutor {
     public void getBattery() {
         queueDroneCommand(() -> {
             try {
-                Log.d(TAG, "Battery level is " + drone.fetchBattery());
+                showToast("Battery level is " + drone.fetchBattery());
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get battery level. Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get battery level. Reason: " + e.getMessage());
+                showToast("Failed to get battery level!");
             }
         });
 
@@ -164,9 +171,10 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 int[] result = drone.fetchAttitude();
-                Log.d(TAG, "Attitude{x:" + result[0] + " y:" + result[1] + " z:" + result[2] + "}");
+                showToast("Attitude {x:" + result[0] + " y:" + result[1] + " z:" + result[2] + "}");
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get attitude value! Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get attitude value! Reason: " + e.getMessage());
+                showToast("Failed to get attitude value!");
             }
         });
 
@@ -178,9 +186,10 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                Log.d(TAG, "Drone speed is " + drone.fetchSpeed());
+                showToast("Drone speed is " + drone.fetchSpeed());
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get speed! Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get speed! Reason: " + e.getMessage());
+                showToast("Failed to get speed!");
             }
         });
 
@@ -191,9 +200,10 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                Log.d(TAG, "Motor time: " + drone.fetchMotorTime());
+                showToast("Motor time: " + drone.fetchMotorTime());
             } catch (Exception e) {
-                Log.d(TAG, "Failed to get time! Reason: " + e.getMessage());
+                Log.e(TAG, "Failed to get time! Reason: " + e.getMessage());
+                showToast("Failed to get time!");
             }
         });
 
@@ -228,7 +238,7 @@ public class DroneCommandExecutor {
 
                     sessionManager.updatePosition(latChange, lonChange, altChange, true);
                 } catch (Exception e) {
-                    Log.d(TAG, "Failed to move " + direction + "!" + " reason: " + e.getMessage());
+                    Log.e(TAG, "Failed to move " + direction + "!" + " reason: " + e.getMessage());
                 }
                 remainingDistance -= step;
             }
@@ -385,10 +395,9 @@ public class DroneCommandExecutor {
                 getBattery();
             }
         };
-        Timer timer = new Timer();
-        timer.schedule(timerTask, 5000, 5000);
+        keepAliveTimer = new Timer();
+        keepAliveTimer.schedule(timerTask, 5000, 5000);
     }
-
 
     private class ToastExecutor implements Runnable {
 
