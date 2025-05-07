@@ -142,7 +142,6 @@ public enum VoiceRecorder {
 
                         if ("offline".equals(currentMode)) {
                             // Initialize the offline pipeline
-//                          "takeoff, rotate 45 clockwise, move forward 50cm, and land"
                             new Thread(() -> Objects.requireNonNull(OfflineConversionPipeline.getInstance()).textToCommand(transcription)).start();
                         } else if ("online".equals(currentMode)) {
                             // Initialize the online pipeline

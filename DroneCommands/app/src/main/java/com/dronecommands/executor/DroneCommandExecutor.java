@@ -1,7 +1,9 @@
 package com.dronecommands.executor;
 
-import android.content.Context;
 import android.util.Log;
+import android.widget.Toast;
+
+import com.dronecommands.application.Application;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,32 +25,21 @@ public class DroneCommandExecutor {
     private static final String TAG = "DroneCommandExecutor";
     private static DroneCommandExecutor instance = null;
     private final Queue<Runnable> commandQueue = new ConcurrentLinkedQueue<>();
-    private final ToastHandler toastHandler;
     private final SessionManager sessionManager;
     private final Map<String, DronePosition> locationMap = new HashMap<>(); // Stores named locations
     private final List<String> commandHistory = new ArrayList<>();
     private TelloDrone drone;
 
     // Once the executor is created, connection to the drone is established.
-    private DroneCommandExecutor(ToastHandler toastHandler, Context context) {
-        this.toastHandler = toastHandler;
-        this.sessionManager = SessionManager.getInstance(context);
+    private DroneCommandExecutor() {
+        this.sessionManager = SessionManager.getInstance(Application.currentActivity.get());
         processCommandQueue();
-    }
-
-    public static DroneCommandExecutor setInstance(ToastHandler toastHandler, Context context) {
-        if (instance == null) {
-            instance = new DroneCommandExecutor(toastHandler, context);
-        }
-        return instance;
     }
 
     public static DroneCommandExecutor getInstance() {
         if (instance == null) {
-            Log.e(TAG, "Do not use getInstance() before setInstance()!");
-            return null;
+            instance = new DroneCommandExecutor();
         }
-
         return instance;
     }
 
@@ -65,17 +56,11 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 drone.connect();
-                TimerTask timerTask = new TimerTask() {
-                    @Override
-                    public void run() {
-                        getBattery();
-                    }
-                };
-                Timer timer = new Timer();
-                timer.schedule(timerTask, 5000, 5000);
-                Log.d(TAG, "Connected to drone. Battery level is " + drone.fetchBattery());
+                startKeepAliveTimer();
+                showToast("Connected!");
                 sessionManager.setDroneStatus("Idle");
             } catch (Exception e) {
+                showToast("Connection failed! Try again.");
                 Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
             }
         });
@@ -90,6 +75,7 @@ public class DroneCommandExecutor {
                 Log.d(TAG, "Drone is taking off!");
             } catch (Exception e) {
                 Log.d(TAG, "Takeoff failed! Reason: " + e.getMessage());
+                showToast("Takeoff failed!");
                 sessionManager.setDroneStatus("Idle");
             }
         });
@@ -386,6 +372,36 @@ public class DroneCommandExecutor {
                 Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
             }
         });
+    }
+
+    private void showToast(String message) {
+        Application.currentActivity.get().runOnUiThread(new ToastExecutor(message));
+    }
+
+    private void startKeepAliveTimer() {
+        TimerTask timerTask = new TimerTask() {
+            @Override
+            public void run() {
+                getBattery();
+            }
+        };
+        Timer timer = new Timer();
+        timer.schedule(timerTask, 5000, 5000);
+    }
+
+
+    private class ToastExecutor implements Runnable {
+
+        private final String message;
+
+        ToastExecutor(String message) {
+            this.message = message;
+        }
+
+        @Override
+        public void run() {
+            Toast.makeText(Application.currentActivity.get(), message, Toast.LENGTH_SHORT).show();
+        }
     }
 
 }

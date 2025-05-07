@@ -1,9 +1,5 @@
 package com.dronecommands.application.ui;
 
-import static com.dronecommands.customCommands.CommandStorageManager.KEY_COMMAND_LIST;
-import static com.dronecommands.customCommands.CommandStorageManager.PREF_NAME;
-
-import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
@@ -18,18 +14,11 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
-import com.dronecommands.executor.DroneCommandExecutor;
-import com.dronecommands.executor.ToastHandler;
 import com.dronecommands.logging.AppLogger;
 import com.dronecommands.logging.LogUploader;
-import com.dronecommands.pipeline.CustomToolBuilder;
 import com.dronecommands.pipeline.OfflineConversionPipeline;
 import com.dronecommands.pipeline.OnlineConversionPipeline;
 import com.dronecommands.voice.VoiceRecorder;
-
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -70,8 +59,7 @@ public final class MainActivity extends AppCompatActivity {
         }
 
         // Initialize BOTH pipelines, pick which one to execute later.
-        initOfflinePipeline();
-        initOnlinePipeline();
+        initPipelines();
     }
 
     @Override
@@ -80,72 +68,9 @@ public final class MainActivity extends AppCompatActivity {
         Application.settingPage.pop();
     }
 
-
-    // Initialize the offline pipeline
-    private void initOfflinePipeline() {
-        ToastHandler toastHandler = new ToastHandler(this);
-        DroneCommandExecutor executor = DroneCommandExecutor.setInstance(toastHandler, this);
-        OfflineConversionPipeline offlinePipeline = OfflineConversionPipeline.setInstance(toastHandler, this);
-
-        CustomToolBuilder toolBuilder = CustomToolBuilder.getInstance();
-
-        JSONObject jo = new JSONObject();
-        try {
-            JSONObject rotateJson = new JSONObject();
-            rotateJson.put("commandName", "rotate");
-            rotateJson.put("direction", "clockwise");
-            rotateJson.put("degrees", "90");
-
-            JSONObject moveJson = new JSONObject();
-            moveJson.put("commandName", "move");
-            moveJson.put("direction", "left");
-            moveJson.put("cm", "55");
-
-            JSONObject landJson = new JSONObject();
-            landJson.put("commandName", "land");
-
-            JSONArray ja = new JSONArray();
-            ja.put(rotateJson);
-            ja.put(moveJson);
-            ja.put(landJson);
-
-            jo.put("commandSequence", ja);
-//            toolBuilder.addCustomTool("tada", jo.toString());
-
-            //offlinePipeline.textToCommand("tada");
-
-        } catch (JSONException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    // Initialize text to command pipeline and also command executor.
-    // Use a separate thread to call this function.
-    private void initOnlinePipeline() {
-
-        // Example usage:
-        // Step 0: Create a toast handler (could not make it work)
-        ToastHandler toastHandler = new ToastHandler(this);
-
-        // Step 1: Initialize command executor thread.
-        DroneCommandExecutor executor = DroneCommandExecutor.setInstance(toastHandler, this);
-
-        // Step 2: Create an online pipeline instance
-        OnlineConversionPipeline onlinePipeline = OnlineConversionPipeline.setInstance(toastHandler, this);
-
-        // Step 3: Create custom tools before creating the extractor
-        // Saved commands in previous and ongoing sessions are also retrieved during this (TODO).
-        CustomToolBuilder toolBuilder = CustomToolBuilder.getInstance();
-
-
-        toolBuilder.addCustomTools(
-                getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-                        .getString(KEY_COMMAND_LIST, null)
-        );
-
-        // Step 4: Create the extractor and our model is ready.
-        onlinePipeline.createExtractor();
-
+    private void initPipelines() {
+        OnlineConversionPipeline onlinePipeline = OnlineConversionPipeline.getInstance();
+        OfflineConversionPipeline offlinePipeline = OfflineConversionPipeline.getInstance();
     }
 
     @Override

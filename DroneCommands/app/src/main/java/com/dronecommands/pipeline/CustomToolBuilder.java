@@ -1,7 +1,12 @@
 package com.dronecommands.pipeline;
 
+import static com.dronecommands.customCommands.CommandStorageManager.KEY_COMMAND_LIST;
+import static com.dronecommands.customCommands.CommandStorageManager.PREF_NAME;
+
+import android.content.Context;
 import android.util.Log;
 
+import com.dronecommands.application.Application;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -23,11 +28,18 @@ public class CustomToolBuilder {
     private final ArrayList<String> customCommandNames = new ArrayList<>();
 
     private CustomToolBuilder() {
+        addCustomTools(
+                Application.currentActivity
+                        .get()
+                        .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                        .getString(KEY_COMMAND_LIST, null)
+        );
     }
 
     public static CustomToolBuilder getInstance() {
         if (instance == null) {
             instance = new CustomToolBuilder();
+
         }
         return instance;
     }

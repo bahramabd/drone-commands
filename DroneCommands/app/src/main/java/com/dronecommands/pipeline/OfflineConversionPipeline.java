@@ -3,6 +3,7 @@ package com.dronecommands.pipeline;
 import android.content.Context;
 import android.util.Log;
 
+import com.dronecommands.application.Application;
 import com.dronecommands.executor.DroneCommandExecutor;
 
 import java.util.List;
@@ -23,6 +24,14 @@ public class OfflineConversionPipeline implements ConversionPipeline {
         // Initialize the Predict class with context
         predict = new Predict(context);
 
+    }
+
+    // NOTE: call this once in MainActivity to pass handler and context. Afterwards, you can use getInstance().
+    public static OfflineConversionPipeline getInstance() {
+        if (instance == null) {
+            instance = new OfflineConversionPipeline(Application.currentActivity.get());
+        }
+        return instance;
     }
 
 

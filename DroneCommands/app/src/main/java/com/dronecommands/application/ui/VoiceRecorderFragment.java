@@ -63,7 +63,9 @@ public final class VoiceRecorderFragment extends Fragment {
         final var stopButton = view.findViewById(R.id.recording_stop_button);
         VoiceRecorder.Instance.init();
 
-        recordButton.setOnClickListener(v -> startRecording());
+        recordButton.setOnClickListener(v -> {
+            startRecording();
+        });
         stopButton.setOnClickListener(v -> stopRecording());
     }
 
