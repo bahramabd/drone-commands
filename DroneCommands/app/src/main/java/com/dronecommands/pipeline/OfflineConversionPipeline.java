@@ -4,8 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.dronecommands.executor.DroneCommandExecutor;
-import com.dronecommands.executor.ToastHandler;
-import com.dronecommands.pipeline.Predict;
+
 import java.util.List;
 import java.util.Map;
 
@@ -18,32 +17,14 @@ public class OfflineConversionPipeline implements ConversionPipeline {
     private static final String TAG = "OfflineConversionPipeline";
     private static OfflineConversionPipeline instance = null;
     private Predict predict;  // Reference to the Predict class
-    private DroneCommandExecutor executor;
 
     // Constructor
-    private OfflineConversionPipeline(ToastHandler handler, Context context) {
+    private OfflineConversionPipeline(Context context) {
         // Initialize the Predict class with context
         predict = new Predict(context);
 
-        // Start the executor thread for executing the commands
-        executor = DroneCommandExecutor.setInstance(handler, context);
     }
 
-    // NOTE: call this once in MainActivity to pass handler and context. Afterwards, you can use getInstance().
-    public static OfflineConversionPipeline setInstance(ToastHandler handler, Context context) {
-        if (instance == null) {
-            instance = new OfflineConversionPipeline(handler, context);
-        }
-        return instance;
-    }
-
-    public static OfflineConversionPipeline getInstance() {
-        if (instance == null) {
-            Log.e(TAG, "Do not use getInstance() before setInstance()!");
-            return null;
-        }
-        return instance;
-    }
 
     public void executeCommand(String command, int distanceOrDegrees) {
         if (command.contains("move")) {
@@ -67,20 +48,6 @@ public class OfflineConversionPipeline implements ConversionPipeline {
         }
     }
 
-    public void drawSquare() {
-        // Assume the drone is initially facing in the correct direction
-        // (e.g., facing forward along one side of the square)
-          //  executeCommand("move up", 150);
-
-            executeCommand("move forward", 250);
-            executeCommand("rotate cw", 90);
-            executeCommand("move forward", 250);
-            executeCommand("rotate cw", 90);
-            executeCommand("move forward", 250);
-            executeCommand("rotate cw", 90);
-            executeCommand("move forward", 250);
-            executeCommand("rotate cw", 90);
-    }
     /**
      * Process the input text using the offline model and return the predicted commands.
      */
@@ -95,11 +62,6 @@ public class OfflineConversionPipeline implements ConversionPipeline {
         text = text.replace("hundred", "100");
         text = text.replace("seventy", "70");
         Log.d(TAG, text);
-
-        if (text.contains("make square")){
-            drawSquare();
-            return;
-        }
 
         List<Map<String, Object>> results = predict.predict(List.of(text));
 
@@ -166,7 +128,6 @@ public class OfflineConversionPipeline implements ConversionPipeline {
         }
         throw new IllegalArgumentException("Invalid movement direction: " + command);
     }
-
 
 
     @Override
