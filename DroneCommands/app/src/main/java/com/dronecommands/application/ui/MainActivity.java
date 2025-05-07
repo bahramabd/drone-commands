@@ -18,14 +18,13 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
-import com.dronecommands.application.SettingsManager;
 import com.dronecommands.executor.DroneCommandExecutor;
 import com.dronecommands.executor.ToastHandler;
 import com.dronecommands.logging.AppLogger;
 import com.dronecommands.logging.LogUploader;
 import com.dronecommands.pipeline.CustomToolBuilder;
-import com.dronecommands.pipeline.OnlineConversionPipeline;
 import com.dronecommands.pipeline.OfflineConversionPipeline;
+import com.dronecommands.pipeline.OnlineConversionPipeline;
 import com.dronecommands.voice.VoiceRecorder;
 
 import org.json.JSONArray;
@@ -70,8 +69,9 @@ public final class MainActivity extends AppCompatActivity {
                     .commit();
         }
 
-        // Initialize the pipeline based on the current mode
-        initializePipelineBasedOnMode();
+        // Initialize BOTH pipelines, pick which one to execute later.
+        initOfflinePipeline();
+        initOnlinePipeline();
     }
 
     @Override
@@ -80,20 +80,6 @@ public final class MainActivity extends AppCompatActivity {
         Application.settingPage.pop();
     }
 
-    // Method to initialize the correct pipeline based on the current mode
-    public void initializePipelineBasedOnMode() {
-        // Retrieve the current mode (either "online" or "offline")
-        String currentMode = SettingsManager.getMode();  // Get the current mode
-
-        // Check the mode and initialize the appropriate pipeline
-        if ("offline".equals(currentMode)) {
-            // Initialize the offline pipeline
-            new Thread(this::initOfflinePipeline).start();
-        } else if ("online".equals(currentMode)) {
-            // Initialize the online pipeline
-            new Thread(this::initPipeline).start();
-        }
-    }
 
     // Initialize the offline pipeline
     private void initOfflinePipeline() {
@@ -126,7 +112,7 @@ public final class MainActivity extends AppCompatActivity {
             jo.put("commandSequence", ja);
 //            toolBuilder.addCustomTool("tada", jo.toString());
 
-        //offlinePipeline.textToCommand("tada");
+            //offlinePipeline.textToCommand("tada");
 
         } catch (JSONException e) {
             throw new RuntimeException(e);
@@ -135,7 +121,7 @@ public final class MainActivity extends AppCompatActivity {
 
     // Initialize text to command pipeline and also command executor.
     // Use a separate thread to call this function.
-    private void initPipeline() {
+    private void initOnlinePipeline() {
 
         // Example usage:
         // Step 0: Create a toast handler (could not make it work)

@@ -19,15 +19,15 @@ import androidx.annotation.Nullable;
 
 import com.dronecommands.R;
 import com.dronecommands.algorithm.Text;
+import com.dronecommands.application.ui.MainActivity;
 import com.dronecommands.voice.VoiceRecorder;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import com.dronecommands.application.ui.MainActivity;
-import java.lang.ref.WeakReference;
 
 public enum SettingsManager {
     Instance(
@@ -62,22 +62,37 @@ public enum SettingsManager {
     );
 
 
-    final TreeMap<String, SettingsPage> pages;
     private static String currentMode = "offline";  // Default mode
     private static WeakReference<MainActivity> mainActivityReference;
+    final TreeMap<String, SettingsPage> pages;
+
+    SettingsManager(TreeMap<String, SettingsPage> pages) {
+        this.pages = pages;
+    }
 
     public static void setMainActivityReference(MainActivity activity) {
         mainActivityReference = new WeakReference<>(activity);
     }
 
-    public static void notifyModeChange() {
-        if (mainActivityReference != null && mainActivityReference.get() != null) {
-            MainActivity mainActivity = mainActivityReference.get();
-            mainActivity.initializePipelineBasedOnMode();  // Call the method in MainActivity
-        }
+
+    /**
+     * Switch between the online and offline models based on the mode
+     *
+     * @param mode The mode to switch to (either "online" or "offline")
+     */
+    public static void switchMode(String mode) {
+        currentMode = mode;
+        // Optionally, save mode to SharedPreferences here
+        Log.d("SettingsManager", "Switched to " + mode + " mode.");
     }
-    SettingsManager(TreeMap<String, SettingsPage> pages) {
-        this.pages = pages;
+
+    /**
+     * Get the current mode (online or offline)
+     *
+     * @return current mode
+     */
+    public static String getMode() {
+        return currentMode;
     }
 
     @SuppressWarnings("unchecked") // Even though the try-catch the compiler cannot see the check
@@ -97,26 +112,6 @@ public enum SettingsManager {
             return null;
         }
     }
-
-    /**
-     * Switch between the online and offline models based on the mode
-     * @param mode The mode to switch to (either "online" or "offline")
-     */
-    public static void switchMode(String mode) {
-        currentMode = mode;
-        notifyModeChange();
-        // Optionally, save mode to SharedPreferences here
-        Log.d("SettingsManager", "Switched to " + mode + " mode.");
-    }
-
-    /**
-     * Get the current mode (online or offline)
-     * @return current mode
-     */
-    public static String getMode() {
-        return currentMode;
-    }
-
 
     public final ArrayList<SettingWithUi> createSettings(
             @Nullable final Transformer<SettingWithUi, Double> priorityCalculator
