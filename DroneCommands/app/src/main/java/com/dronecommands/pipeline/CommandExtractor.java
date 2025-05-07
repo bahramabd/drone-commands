@@ -4,19 +4,15 @@ import dev.langchain4j.service.UserMessage;
 
 public interface CommandExtractor {
     @UserMessage("""
-            Extract a list of commands (movements, rotations, and flips) in the order (priority) they appear in the given text. A command's 
-            priority value is assigned comparing to ALL commands. The first command's priority is 1 and increases by one for each next command in the text.
-            In addition, there might be status and video stream related calls such as get speed, pitch, roll, camera direction etc. Call the right tool.
-            
-            
+            Call the right tools given to you from given text.
             At the end, output the tools you have called in such format:
             
             Called 1: tool1()
             Called 2: tool2()
             ...
             
-            
-            Call the tools in the order it is written. 
+            Call the tools in the order it is written.
+            If you are unsure what to call, just don't. Explain which text(s) you are confused with.
             Here is the text: {{it}}
             """)
     public String extractCommands(String text);
