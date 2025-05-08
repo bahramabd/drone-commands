@@ -14,9 +14,12 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import me.friwi.tello4j.api.drone.TelloDrone;
 import me.friwi.tello4j.api.drone.WifiDroneFactory;
+import me.friwi.tello4j.api.state.StateListener;
+import me.friwi.tello4j.api.state.TelloDroneState;
 import me.friwi.tello4j.api.world.FlipDirection;
 import me.friwi.tello4j.api.world.MovementDirection;
 import me.friwi.tello4j.api.world.TurnDirection;
@@ -25,7 +28,6 @@ public class DroneCommandExecutor {
     private static final String TAG = "DroneCommandExecutor";
     private static DroneCommandExecutor instance = null;
     private final Queue<Runnable> commandQueue = new ConcurrentLinkedQueue<>();
-    private final SessionManager sessionManager;
     private final Map<String, DronePosition> locationMap = new HashMap<>(); // Stores named locations
     private final List<String> commandHistory = new ArrayList<>();
     private TelloDrone drone;
@@ -33,7 +35,6 @@ public class DroneCommandExecutor {
 
     // Once the executor is created, connection to the drone is established.
     private DroneCommandExecutor() {
-        this.sessionManager = SessionManager.getInstance(Application.currentActivity.get());
         processCommandQueue();
     }
 
@@ -44,21 +45,41 @@ public class DroneCommandExecutor {
         return instance;
     }
 
+    private void queueDroneCommand(Runnable command) {
+        commandQueue.add(command);
+    }
+
     public void newDroneAndConnect() {
         this.drone = new WifiDroneFactory().build();
+        drone.addStateListener(new StateListener() {
+
+            long lastUpdate = System.nanoTime();
+
+            @Override
+            public void onStateChanged(TelloDroneState oldState, TelloDroneState newState) {
+                long currentTime = System.nanoTime();
+                double dt = (currentTime - lastUpdate) / 1_000_000_000.0; // in seconds
+                lastUpdate = currentTime;
+                SessionManager.getInstance().updatePosition(newState, dt);
+            }
+        });
         connect();
         setVideo(true);
     }
 
-    // Open the app without cellular internet since it prevents drone connection.
-    // You can safely open it after drone connection is established.
+
+    /**
+     * While connecting to the drone, turn cellular internet off since it prevents drone connection.
+     * You can safely open it after drone connection is established.
+     */
+
     @Tool("Establish a new drone connection.")
     public void connect() {
         queueDroneCommand(() -> {
             try {
                 drone.connect();
                 startKeepAliveTimer();
-                sessionManager.setDroneStatus("Idle");
+                SessionManager.getInstance().setDroneStatus("Idle");
                 showToast("Connected!");
             } catch (Exception e) {
                 Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
@@ -72,11 +93,11 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 drone.takeoff();
-                sessionManager.setDroneStatus("Flying");
+                SessionManager.getInstance().setDroneStatus("Flying");
                 showToast("Taking off!");
             } catch (Exception e) {
                 Log.e(TAG, "Takeoff failed! Reason: " + e.getMessage());
-                sessionManager.setDroneStatus("Idle");
+                SessionManager.getInstance().setDroneStatus("Idle");
                 showToast("Takeoff failed!");
             }
         });
@@ -87,12 +108,12 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 drone.land();
-                sessionManager.setDroneStatus("Idle");
+                SessionManager.getInstance().setDroneStatus("Idle");
                 showToast("Landing!");
 
             } catch (Exception e) {
                 Log.e(TAG, "Landing failed! Reason: " + e.getMessage());
-                sessionManager.setDroneStatus("Flying");
+                SessionManager.getInstance().setDroneStatus("Flying");
                 showToast("Could not land!");
             }
         });
@@ -101,7 +122,6 @@ public class DroneCommandExecutor {
     // TODO session manager
     @Tool("Executes a flip command.")
     public void flip(FlipDirection direction) {
-        // TODO Flip logic
         try {
             drone.flip(direction);
         } catch (Exception e) {
@@ -212,15 +232,10 @@ public class DroneCommandExecutor {
     @Tool("Executes a movement command.")
     public void move(MovementDirection direction, short distance) {
         if (distance < 20) {
-            Log.d(TAG, "Minimum distance for " + direction + " movement is 20 cm");
+            Log.e(TAG, "Move failed! Reason: Minimum distance for " + direction + " movement is 20 cm");
+            showToast("Move failed! Minimum distance for movement is 20 cm.");
             return;
         }
-
-
-        // TODO this does not account for positioning.
-        final double latFactor = direction.equals(MovementDirection.RIGHT) ? 0.0001 : -0.0001;
-        final double lonFactor = direction.equals(MovementDirection.FORWARD) ? 0.0001 : -0.0001;
-        final double altFactor = direction.equals(MovementDirection.UP) ? 1 : -1;
 
         queueDroneCommand(() -> {
             short remainingDistance = distance;
@@ -228,15 +243,9 @@ public class DroneCommandExecutor {
                 short step = (short) Math.min(remainingDistance, 500);
                 try {
                     drone.moveDirection(direction, step);
-                    sessionManager.setLastCommand("Fly " + direction + " " + distance + " cm");
+                    SessionManager.getInstance().setLastCommand("Fly " + direction + " " + distance + " cm");
                     Log.d(TAG, "Drone moved " + direction + " " + step + " cm");
 
-                    // Convert cm to lat/lon/alt change
-                    double latChange = step * latFactor * 0.00001;
-                    double lonChange = step * lonFactor * 0.00001;
-                    double altChange = step * altFactor * 0.01;
-
-                    sessionManager.updatePosition(latChange, lonChange, altChange, true);
                 } catch (Exception e) {
                     Log.e(TAG, "Failed to move " + direction + "!" + " reason: " + e.getMessage());
                 }
@@ -259,7 +268,7 @@ public class DroneCommandExecutor {
 
                 try {
                     drone.turn(direction, step);
-                    sessionManager.setLastCommand("Rotate " + direction + " " + degrees + "°");
+                    SessionManager.getInstance().setLastCommand("Rotate " + direction + " " + degrees + "°");
                     Log.d(TAG, "Drone rotated " + direction + " " + step + " degrees");
 
                 } catch (Exception e) {
@@ -271,68 +280,44 @@ public class DroneCommandExecutor {
         });
     }
 
-    // Utility methods
-    private void queueDroneCommand(Runnable command) {
-        commandQueue.add(command);
-    }
 
-
-    // TODO make it a tool
-    public void handleGoToCommand(String command) {
-        String pointName = command.replace("go to ", "").trim();
-
-        if (pointName.isEmpty()) {
-            Log.e(TAG, "Error: Missing location name for 'go to' command.");
-            return;
-        }
+    // TODO testing
+    @Tool("Move to the given point referred by its point name.")
+    public void moveToPoint(@P("Name of the point") String pointName) {
 
         DronePosition target = getLocation(pointName);
         if (target == null) {
             Log.e(TAG, "Error: Location '" + pointName + "' not found.");
+            showToast("Point name " + pointName + " not found!");
             return;
         }
 
-        // Get current position
-        double currentLat = sessionManager.getLatitude();
-        double currentLon = sessionManager.getLongitude();
-        double currentAlt = sessionManager.getAltitude();
+        Log.d(TAG, "Moving to point " + pointName);
+        showToast("Moving to point " + pointName + ".");
 
-        Log.d(TAG, "Moving drone to " + pointName);
+        SessionManager sessionManager = SessionManager.getInstance();
+        short pathX = (short) (target.getPosX() - sessionManager.getPosX());
+        short pathY = (short) (target.getPosY() - sessionManager.getPosY());
+        short pathZ = (short) (target.getPosZ() - sessionManager.getPosZ());
 
-        // Call DroneCommandExecutor for actual movement
-        moveDroneToTarget(currentLat, currentLon, currentAlt, target);
+
+        // TODO: Test it before actually moving the drone.
+        Log.d(TAG, "Target: {" + "pointName: " + pointName + ", pathX: " + pathX + ", pathY: " + pathY + ", pathZ: " + pathZ + "}");
+
+        // move(pathX < 0 ? MovementDirection.LEFT : MovementDirection.RIGHT, pathX);
+        // move(pathY < 0 ? MovementDirection.BACKWARD : MovementDirection.FORWARD, pathY);
+        // move(pathZ < 0 ? MovementDirection.DOWN : MovementDirection.UP, pathZ);
     }
 
 
-    // TODO make it a tool
-    public void moveDroneToTarget(double startLat, double startLon, double startAlt, DronePosition target) {
-        double targetLat = target.getLatitude();
-        double targetLon = target.getLongitude();
-        double targetAlt = target.getAltitude();
+    @Tool("Set current point as given point name.")
+    public void setLocation(@P("Name of the point") String pointName) {
+        SessionManager sessionManager = SessionManager.getInstance();
 
-        double latDifference = targetLat - startLat;
-        double lonDifference = targetLon - startLon;
-        double altDifference = targetAlt - startAlt;
-
-
-        // TODO move commands
-
-        Log.d(TAG, "Drone has moved to: " + targetLat + ", " + targetLon + ", " + targetAlt);
-    }
-
-    // TODO make it a tool
-    public void handleSetLocationCommand(String command) {
-        String pointName = command.replace("set this as ", "").trim();
-
-        if (pointName.isEmpty()) {
-            Log.e(TAG, "Error: Missing location name for 'set this as' command.");
-            return;
-        }
-
-        double lat = sessionManager.getLatitude();
-        double lon = sessionManager.getLongitude();
-        double alt = sessionManager.getAltitude();
-        setLocation(pointName, lat, lon, alt);
+        // Allow overwrites
+        locationMap.put(pointName, new DronePosition(sessionManager.getPosX(), sessionManager.getPosY(), sessionManager.getPosZ()));
+        Log.d(TAG, "Point name " + pointName + " saved.");
+        showToast("Point name " + pointName + " saved.");
     }
 
 
@@ -358,12 +343,6 @@ public class DroneCommandExecutor {
     // Retrieve a location
     public DronePosition getLocation(String name) {
         return locationMap.get(name);
-    }
-
-    // Save a location with a name
-    public void setLocation(String name, double latitude, double longitude, double altitude) {
-        locationMap.put(name, new DronePosition(latitude, longitude, altitude));
-        Log.d(TAG, "Location '" + name + "' set at Lat: " + latitude + ", Lon: " + longitude + ", Alt: " + altitude);
     }
 
     private void logCommand(String command) {

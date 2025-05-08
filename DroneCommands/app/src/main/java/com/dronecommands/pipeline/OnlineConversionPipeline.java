@@ -27,6 +27,10 @@ public class OnlineConversionPipeline implements ConversionPipeline {
         createExtractor();
     }
 
+
+    /**
+     * Global access point.
+     **/
     public static OnlineConversionPipeline getInstance() {
 
         if (instance == null) {

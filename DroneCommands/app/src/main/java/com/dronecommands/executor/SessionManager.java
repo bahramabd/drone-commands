@@ -4,40 +4,41 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.dronecommands.application.Application;
+
+import java.util.Timer;
+import java.util.TimerTask;
+
+import me.friwi.tello4j.api.state.TelloDroneState;
+
 public class SessionManager {
     private static final String TAG = "SessionManager";
     private static final String PREF_NAME = "DroneSessionPrefs";
-    private static SessionManager instance;
+    private Timer sessionSaveTimer;
+    private boolean isTimerStart = false;
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
-
     private String sessionId;
     private String droneStatus;
-    private double latitude;
-    private double longitude;
-    private double altitude;
+    private double posX;
+    private double posY;
+    private double posZ;
     private String lastCommand;
     private long lastUpdateTime;
 
-    private SessionListener listener; // For UI updates
+    private SessionManager() {
 
-    private SessionManager(Context context) {
+        sharedPreferences = Application.currentActivity.get().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        editor = sharedPreferences.edit();
 
-        if (context != null) {
-            sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-            editor = sharedPreferences.edit();
-
-            // Load previous session data (if exists)
-            loadSessionData();
-        }
+        // Load previous session data (if exists)
+        loadSessionData();
+        startSessionSaveTask(2000, 2000);
 
     }
 
-    public static synchronized SessionManager getInstance(Context context) {
-        if (instance == null) {
-            instance = new SessionManager(context);
-        }
-        return instance;
+    public static synchronized SessionManager getInstance() {
+        return Holder.INSTANCE;
     }
 
     // Generate session ID based on time
@@ -49,128 +50,93 @@ public class SessionManager {
     private void loadSessionData() {
         this.sessionId = sharedPreferences.getString("sessionId", generateSessionId());
         this.droneStatus = sharedPreferences.getString("droneStatus", "Idle");
-        this.latitude = Double.longBitsToDouble(sharedPreferences.getLong("latitude", 0));
-        this.longitude = Double.longBitsToDouble(sharedPreferences.getLong("longitude", 0));
-        this.altitude = Double.longBitsToDouble(sharedPreferences.getLong("altitude", 0));
+        this.posX = Double.longBitsToDouble(sharedPreferences.getLong("posX", 0));
+        this.posY = Double.longBitsToDouble(sharedPreferences.getLong("posY", 0));
+        this.posZ = Double.longBitsToDouble(sharedPreferences.getLong("posZ", 0));
         this.lastCommand = sharedPreferences.getString("lastCommand", "None");
         this.lastUpdateTime = sharedPreferences.getLong("lastUpdateTime", System.currentTimeMillis());
 
         Log.d(TAG, "Loaded previous session: " + sessionId);
     }
 
-    // Save session state persistently
-    private void saveSessionData() {
-        editor.putString("sessionId", sessionId);
-        editor.putString("droneStatus", droneStatus);
-        editor.putLong("latitude", Double.doubleToRawLongBits(latitude));
-        editor.putLong("longitude", Double.doubleToRawLongBits(longitude));
-        editor.putLong("altitude", Double.doubleToRawLongBits(altitude));
-        editor.putString("lastCommand", lastCommand);
-        editor.putLong("lastUpdateTime", System.currentTimeMillis());
-        editor.apply();
+    public void updatePosition(TelloDroneState state, double dt) {
+        posX += state.getSpeedX() * dt;
+        posY += state.getSpeedY() * dt;
+        posZ += state.getSpeedZ() * dt;
 
-        Log.d(TAG, "Session state saved.");
-    }
-
-    public void updatePosition(double deltaLat, double deltaLon, double deltaAlt, boolean isRelative) {
-        if (isRelative) {
-            this.latitude += deltaLat;
-            this.longitude += deltaLon;
-            this.altitude += deltaAlt;
-        } else {
-            this.latitude = deltaLat;
-            this.longitude = deltaLon;
-            this.altitude = deltaAlt;
+        if (posZ < 0) {
+            Log.w(TAG, "Warning: Drone below start point: " + posZ);
         }
 
-        // Ensure the drone does not go below ground level
-        if (this.altitude < 0) {
-            this.altitude = 0;
-            Log.w(TAG, "Warning: Drone cannot go below ground level.");
-        }
-
-        saveSessionData();
-        notifyListener();
-
-        Log.d(TAG, "Position Updated: Lat=" + latitude + ", Lon=" + longitude + ", Alt=" + altitude);
-    }
-
-    public String getDroneStatus() {
-        return droneStatus;
+        Log.d(TAG, "Position Updated: posX=" + posX + ", posY=" + posY + ", posZ=" + posZ);
     }
 
     public void setDroneStatus(String status) {
         this.droneStatus = status;
-        saveSessionData();
-        notifyListener();
         Log.d(TAG, "Drone Status Updated: " + status);
     }
 
-    public double getLatitude() {
-        return latitude;
+    public double getPosX() {
+        return posX;
     }
 
-    public double getLongitude() {
-        return longitude;
+    public double getPosY() {
+        return posY;
     }
 
-    public double getAltitude() {
-        return altitude;
-    }
-
-    public String getLastCommand() {
-        return lastCommand;
+    public double getPosZ() {
+        return posZ;
     }
 
     public void setLastCommand(String command) {
         this.lastCommand = command;
-        saveSessionData();
-        notifyListener();
         Log.d(TAG, "Last Command Set: " + command);
     }
 
-    public String getSessionId() {
-        return sessionId;
+
+    /**
+     * Save session
+     */
+    public void saveSession() {
+        editor.putString("sessionId", sessionId);
+        editor.putString("droneStatus", droneStatus);
+        editor.putLong("posX", Double.doubleToRawLongBits(posX));
+        editor.putLong("posY", Double.doubleToRawLongBits(posY));
+        editor.putLong("posZ", Double.doubleToRawLongBits(posZ));
+        editor.putString("lastCommand", lastCommand);
+        editor.putLong("lastUpdateTime", System.currentTimeMillis());
+        editor.apply();
+        Log.d(TAG, "Session state saved.");
     }
 
-    public long getLastUpdateTime() {
-        return lastUpdateTime;
+    /**
+     * Schedule session saving in given intervals.
+     */
+    private void startSessionSaveTask(long delay, long period) {
+        TimerTask timerTask = new TimerTask() {
+            @Override
+            public void run() {
+                saveSession();
+            }
+        };
+        sessionSaveTimer = new Timer();
+        sessionSaveTimer.schedule(timerTask, delay, period);
+        isTimerStart = true;
     }
 
-    // Auto-reset 10 mins
-    public void checkSessionTimeout() {
-        long currentTime = System.currentTimeMillis();
-        if ((currentTime - lastUpdateTime) > 600000) { // 10 minutes
-            resetSession();
+    /**
+     * Gets called before app is closed.
+     */
+    public void stopSession() {
+        if (isTimerStart) {
+            sessionSaveTimer.cancel();
+            isTimerStart = false;
         }
+        saveSession();
     }
 
-    // Reset session if needed
-    public void resetSession() {
-        sessionId = generateSessionId();
-        droneStatus = "Idle";
-        latitude = 0.0;
-        longitude = 0.0;
-        altitude = 0.0;
-        lastCommand = "None";
-        lastUpdateTime = System.currentTimeMillis();
-        saveSessionData();
-        Log.d(TAG, "Session Reset: New Session ID - " + sessionId);
+    private static class Holder {
+        private static final SessionManager INSTANCE = new SessionManager();
     }
 
-    // Set listener for UI updates
-    public void setSessionListener(SessionListener listener) {
-        this.listener = listener;
-    }
-
-    private void notifyListener() {
-        if (listener != null) {
-            listener.onSessionUpdated();
-        }
-    }
-
-    // Interface for UI updates
-    public interface SessionListener {
-        void onSessionUpdated();
-    }
 }

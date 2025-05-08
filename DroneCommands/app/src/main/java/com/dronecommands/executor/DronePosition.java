@@ -1,30 +1,26 @@
 package com.dronecommands.executor;
 
 public class DronePosition {
-    private final double latitude;
-    private final double longitude;
-    private final double altitude;
+    private final double posX;
+    private final double posY;
+    private final double posZ;
 
-    public DronePosition(double latitude, double longitude, double altitude) {
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.altitude = altitude;
+    public DronePosition(double posX, double posY, double posZ) {
+        this.posX = posX;
+        this.posY = posY;
+        this.posZ = posZ;
     }
 
-    public double getLatitude() {
-        return latitude;
+    public double getPosX() {
+        return posX;
     }
 
-    public double getLongitude() {
-        return longitude;
+    public double getPosY() {
+        return posY;
     }
 
-    public double getAltitude() {
-        return altitude;
+    public double getPosZ() {
+        return posZ;
     }
 
-    @Override
-    public String toString() {
-        return "Lat: " + latitude + ", Lon: " + longitude + ", Alt: " + altitude;
-    }
 }

@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
+import com.dronecommands.executor.SessionManager;
 import com.dronecommands.logging.AppLogger;
 import com.dronecommands.logging.LogUploader;
 import com.dronecommands.pipeline.OfflineConversionPipeline;
@@ -87,5 +88,7 @@ public final class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
             Log.e("MainActivity", "Failed to upload log file", e);
         }
+
+        SessionManager.getInstance().stopSession();
     }
 }
