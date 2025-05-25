@@ -32,4 +32,11 @@ public final class Application {
             return new String(data, StandardCharsets.UTF_8);
         }
     }
+
+    public static byte[] getRawAsset(Context context, String filename) throws IOException {
+        final var assetManager = context.getAssets();
+        try(var input = assetManager.open(filename)) {
+            return input.readAllBytes();
+        }
+    }
 }

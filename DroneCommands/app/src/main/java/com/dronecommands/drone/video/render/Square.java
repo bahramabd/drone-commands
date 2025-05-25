@@ -8,10 +8,10 @@ import java.nio.ByteOrder;
 
 public final class Square implements Renderable {
     static final float[] coords = {
-            -1.0f, -1.0f, 0.0f, 0.0f, // Bottom left
-            +1.0f, -1.0f, 1.0f, 0.0f, // Bottom right
-            +1.0f, +1.0f, 1.0f, 1.0f, // Top right
-            -1.0f, +1.0f, 0.0f, 1.0f, // Top left
+            -1.0f, -1.0f, 0.0f, 1.0f, // Bottom left
+            +1.0f, -1.0f, 1.0f, 1.0f, // Bottom right
+            +1.0f, +1.0f, 1.0f, 0.0f, // Top right
+            -1.0f, +1.0f, 0.0f, 0.0f, // Top left
     };
     static final short[] elements = {
             0, 1, 2,
@@ -82,22 +82,6 @@ public final class Square implements Renderable {
         );
 
         GLES30.glBindVertexArray(0);
-    }
-
-    public RectF rect() {
-        return m_rect;
-    }
-
-    public void rect(RectF r) {
-        m_rect = r;
-    }
-
-    public int borderWidth() {
-        return m_borderWidth;
-    }
-
-    public void borderWidth(int w) {
-        m_borderWidth = w;
     }
 
     @Override
