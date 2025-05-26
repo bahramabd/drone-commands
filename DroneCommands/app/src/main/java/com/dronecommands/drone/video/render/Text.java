@@ -144,33 +144,34 @@ public record Text(Shader shader, Square square, Texture fontAtlas) {
         final var text_uniform = shader.getUniformLocation("text");
         final var image_uniform = shader.getUniformLocation("image");
 
+        final var rect_buffer = new float[chars.length * 4];
+        final var text_buffer = new float[chars.length * 4];
+
         final var height = (72.0 / 720.0);
 
         for (int i = 0; i < chars.length; i++) {
             final var charData = FONT_DATA.get(chars[i]);
             final var aspectRatio = charData.width() / charData.height();
             final var width = aspectRatio * height * (720.0f / 960.0f);
-            
-            GLES30.glUniform4f(
-                    rect_uniform,
-                    ((i * ADVANCE) + (charData.offsetX() - minOffsetX)) / 960.0f,
-                    ((charData.offsetY() - minOffsetY) / 720.0f),
-                    (float) width,
-                    (float) height
-            );
-            GLES30.glUniform4f(
-                    text_uniform,
-                    charData.x() / fontAtlas.width,
-                    charData.y() / fontAtlas.height,
-                    charData.width() / fontAtlas.width,
-                    charData.height() / fontAtlas.height
-            );
 
-            GLES30.glUniform1i(image_uniform, 0);
+            rect_buffer[4 * i] = ((i * ADVANCE) + (charData.offsetX() - minOffsetX)) / 960.0f;
+            rect_buffer[4 * i + 1] = ((charData.offsetY() - minOffsetY) / 720.0f);
+            rect_buffer[4 * i + 2] = (float) width;
+            rect_buffer[4 * i + 3] = (float) height;
 
-            GLES30.glBindVertexArray(square.vao);
-            GLES30.glDrawElements(GLES30.GL_TRIANGLES, Square.elements.length, GLES30.GL_UNSIGNED_SHORT, 0);
+            text_buffer[4 * i] = charData.x() / fontAtlas.width;
+            text_buffer[4 * i + 1] = charData.y() / fontAtlas.height;
+            text_buffer[4 * i + 2] = charData.width() / fontAtlas.width;
+            text_buffer[4 * i + 3] = charData.height() / fontAtlas.height;
+
         }
+
+        GLES30.glUniform4fv(rect_uniform, chars.length, rect_buffer, 0);
+        GLES30.glUniform4fv(text_uniform, chars.length, text_buffer, 0);
+        GLES30.glUniform1i(image_uniform, 0);
+
+        GLES30.glBindVertexArray(square.vao);
+        GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, Square.elements.length, GLES30.GL_UNSIGNED_SHORT, 0, chars.length);
     }
 }
 
