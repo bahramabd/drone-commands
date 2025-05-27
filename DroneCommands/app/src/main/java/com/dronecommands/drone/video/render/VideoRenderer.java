@@ -102,7 +102,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
 
         screenQuad(renderData);
 
-        final var detections = detector.detectHuman(frameData);
+        final var detections = detector.detect(frameData);
         if (!detections.isEmpty()) {
             Log.d("Detection", "Detected " + detections.size() + " humans");
             final var detection = detections.get(0);
