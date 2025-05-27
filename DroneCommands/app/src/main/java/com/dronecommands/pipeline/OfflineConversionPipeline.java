@@ -65,11 +65,8 @@ public class OfflineConversionPipeline implements ConversionPipeline {
         // Get predictions from the offline model
         Log.d(TAG, text);
 
-        text = text.replace("hundred thirty five", "135");
-        text = text.replace("fifty", "50");
-        text = text.replace("ninety", "90");
-        text = text.replace("hundred", "100");
-        text = text.replace("seventy", "70");
+        text = WordToNumberConverter.convertNumberWordsInText(text);
+
         Log.d(TAG, text);
 
         List<Map<String, Object>> results = predict.predict(List.of(text));
