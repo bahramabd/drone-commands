@@ -1,16 +1,9 @@
 package com.dronecommands.drone.video.render;
 
-import android.content.Context;
-import android.graphics.BitmapFactory;
-import android.opengl.GLES30;
-
-import com.dronecommands.application.Application;
-
-import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 
-public record Text(Shader shader, Square square, Texture fontAtlas) {
-    static final int ADVANCE = 32;
+public final class Text {
     static HashMap<Character, FontData> FONT_DATA = new HashMap<>();
 
     static {
@@ -111,67 +104,40 @@ public record Text(Shader shader, Square square, Texture fontAtlas) {
         FONT_DATA.put('~', new FontData(726.0f, 86.0f, 33.0f, 23.0f, 8.0f, 20.0f));
     }
 
-    public Text(Context context) throws IOException {
-        this(
-                new Shader(Application.getAsset(context, "shaders/text.vert"), Application.getAsset(context, "shaders/text.frag")),
-                new Square(),
-                new Texture(1024, 128)
-        );
-        final var fontData = Application.getRawAsset(context, "font.png");
-        fontAtlas.setTexture(BitmapFactory.decodeByteArray(fontData, 0, fontData.length));
-    }
-
-    void render(String text) {
-        shader.use();
-        fontAtlas.use();
-
+    public static void render(ArrayList<RenderData> renderData, String text, int size, float offsetX, float offsetY) {
         final var chars = text.toCharArray();
 
-        var minOffsetX = Float.POSITIVE_INFINITY;
-        var minOffsetY = Float.POSITIVE_INFINITY;
-        for (final var c : chars) {
-            final var offsetX = FONT_DATA.get(c).offsetX();
-            final var offsetY = FONT_DATA.get(c).offsetY();
-            if (offsetX < minOffsetX) {
-                minOffsetX = offsetX;
-            }
-            if (offsetY < minOffsetY) {
-                minOffsetY = offsetY;
-            }
-        }
+        final var advance = (float) (size / 2);
 
-        final var rect_uniform = shader.getUniformLocation("rect");
-        final var text_uniform = shader.getUniformLocation("text");
-        final var image_uniform = shader.getUniformLocation("image");
-
-        final var rect_buffer = new float[chars.length * 4];
-        final var text_buffer = new float[chars.length * 4];
-
-        final var height = (72.0 / 720.0);
+        final var height = (size / 720.0);
 
         for (int i = 0; i < chars.length; i++) {
             final var charData = FONT_DATA.get(chars[i]);
             final var aspectRatio = charData.width() / charData.height();
             final var width = aspectRatio * height * (720.0f / 960.0f);
 
-            rect_buffer[4 * i] = ((i * ADVANCE) + (charData.offsetX() - minOffsetX)) / 960.0f;
-            rect_buffer[4 * i + 1] = ((charData.offsetY() - minOffsetY) / 720.0f);
-            rect_buffer[4 * i + 2] = (float) width;
-            rect_buffer[4 * i + 3] = (float) height;
+            final var rectX = ((i * advance)) / 960.0f + offsetX;
+            final var rectY = (0 / 720.0f) + offsetY;
+            final var rectWidth = (float) width;
+            final var rectHeight = (float) height;
+            final var textureX = charData.x() / 1024;
+            final var textureY = charData.y() / 128;
+            final var textureWidth = charData.width() / 1024;
+            final var textureHeight = charData.height() / 128;
+            final var borderX = 0;
+            final var borderY = 0;
+            final var texture = Renderable.FONT_TEXTURE;
 
-            text_buffer[4 * i] = charData.x() / fontAtlas.width;
-            text_buffer[4 * i + 1] = charData.y() / fontAtlas.height;
-            text_buffer[4 * i + 2] = charData.width() / fontAtlas.width;
-            text_buffer[4 * i + 3] = charData.height() / fontAtlas.height;
-
+            renderData.add(new RenderData(
+                    rectX, rectY,
+                    rectWidth, rectHeight,
+                    textureX, textureY,
+                    textureWidth, textureHeight,
+                    borderX, borderY,
+                    texture, RenderData.TEXT
+            ));
         }
 
-        GLES30.glUniform4fv(rect_uniform, chars.length, rect_buffer, 0);
-        GLES30.glUniform4fv(text_uniform, chars.length, text_buffer, 0);
-        GLES30.glUniform1i(image_uniform, 0);
-
-        GLES30.glBindVertexArray(square.vao);
-        GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, Square.elements.length, GLES30.GL_UNSIGNED_SHORT, 0, chars.length);
     }
 }
 

@@ -1,6 +1,7 @@
 package com.dronecommands.drone.video.render;
 
 import android.content.Context;
+import android.graphics.RectF;
 import android.opengl.GLES30;
 import android.opengl.GLSurfaceView;
 import android.util.Log;
@@ -11,6 +12,7 @@ import com.dronecommands.application.ui.VideoSurface;
 import com.dronecommands.drone.video.VideoProvider;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -22,12 +24,11 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     final VideoSurface surface;
     Shader squareShader;
     Square square;
-    Square frame;
     Texture videoTexture;
+    Texture fontTexture;
     long frameNumber = 0;
     ObjectDetection detector;
     int width, height;
-    Text text;
 
     public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) throws IOException {
         this.context = context;
@@ -48,14 +49,15 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
             Log.d("SHADER", "Successfully created shaders");
         } catch (IOException e) {
             Log.e("SHADER", "Shader creation error", e);
+            return;
         }
         square = new Square();
-        frame = new Square();
         videoTexture = new Texture(960, 720);
         try {
-            text = new Text(context);
+            fontTexture = new Texture(Application.getRawAsset(context, "font.png"));
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            Log.e("TEXTURE", "Font texture creation error", e);
+            return;
         }
 
         final var renderHeight = this.height;
@@ -86,6 +88,21 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         if (frameData == null) {
             return;
         }
+        squareShader.use();
+        final var renderData = new ArrayList<RenderData>();
+        videoTexture.setTexture(frameData);
+
+        videoTexture.use(Renderable.SCREEN_TEXTURE);
+        fontTexture.use(Renderable.FONT_TEXTURE);
+
+        final var screenTextureLocation = squareShader.getUniformLocation("screen_texture");
+        final var fontTextureLocation = squareShader.getUniformLocation("font_texture");
+        GLES30.glUniform1i(screenTextureLocation, Renderable.SCREEN_TEXTURE);
+        GLES30.glUniform1i(fontTextureLocation, Renderable.FONT_TEXTURE);
+
+        screenQuad(renderData);
+        match(renderData, "HUMAN", new RectF(480f, 360f, 720f, 480f));
+
         //final var detections = detector.detectHuman(frameData);
         //Log.d("Detection", "Detected " + detections.size() + " hyumans");
         //if (!detections.isEmpty()) {
@@ -93,11 +110,8 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         //    Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
         //}
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
-        videoTexture.setTexture(frameData);
+        square.render(renderData);
 
-        square.render(new RenderData(squareShader, frameNumber, videoTexture, width, height));
-
-        text.render("zortium");
 
         //frame.borderWidth(4);
         //for (final var detection : detections) {
@@ -115,5 +129,44 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
 
     public void stop() {
         provider.stop();
+    }
+
+    void screenQuad(ArrayList<RenderData> renderData) {
+        renderData.add(
+                new RenderData(
+                        0f, 0f,
+                        1f, 1f,
+                        0f, 0f,
+                        1f, 1f,
+                        0f, 0f,
+                        Renderable.SCREEN_TEXTURE, RenderData.SCREEN
+                )
+        );
+    }
+
+    void frame(ArrayList<RenderData> renderData, float offsetX, float offsetY, float width, float height, int border) {
+        renderData.add(
+                new RenderData(
+                        offsetX, offsetY - height,
+                        width, height,
+                        0, 0,
+                        1, 1,
+                        border / (width * 960f), border / (height * 720f),
+                        Renderable.SCREEN_TEXTURE, RenderData.FRAME
+                )
+        );
+    }
+
+    void match(ArrayList<RenderData> renderData, String type, RectF rect) {
+        final var width = rect.right - rect.left;
+        final var height = rect.bottom - rect.top;
+        frame(
+                renderData,
+                rect.left / 960f, rect.top / 720f,
+                width / 960f, height / 720f,
+                4
+        );
+
+        Text.render(renderData, type, 32, rect.left / 960f, rect.top / 720f);
     }
 }
