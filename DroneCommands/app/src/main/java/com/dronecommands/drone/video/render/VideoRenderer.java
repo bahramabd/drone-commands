@@ -101,25 +101,22 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         GLES30.glUniform1i(fontTextureLocation, Renderable.FONT_TEXTURE);
 
         screenQuad(renderData);
-        match(renderData, "HUMAN", new RectF(480f, 360f, 720f, 480f));
 
-        //final var detections = detector.detectHuman(frameData);
-        //Log.d("Detection", "Detected " + detections.size() + " hyumans");
-        //if (!detections.isEmpty()) {
-        //    final var detection = detections.get(0);
-        //    Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
-        //}
+        final var detections = detector.detectHuman(frameData);
+        if (!detections.isEmpty()) {
+            Log.d("Detection", "Detected " + detections.size() + " humans");
+            final var detection = detections.get(0);
+            Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
+        }
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
+
+        for (final var detection : detections) {
+            final var rect = detection.location();
+            final var type = detection.category();
+            match(renderData, type.toUpperCase(), rect);
+        }
+
         square.render(renderData);
-
-
-        //frame.borderWidth(4);
-        //for (final var detection : detections) {
-        //final var r = detection.location();
-        //frame.rect(new RectF(r.left / width, 1.0f - r.top / height, r.right / width, 1.0f - r.bottom / height));
-        //frame.render(new RenderData(squareShader, frameNumber, null, width, height));
-        //}
-
         frameNumber += 1;
     }
 
@@ -147,7 +144,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     void frame(ArrayList<RenderData> renderData, float offsetX, float offsetY, float width, float height, int border) {
         renderData.add(
                 new RenderData(
-                        offsetX, offsetY - height,
+                        offsetX, offsetY,
                         width, height,
                         0, 0,
                         1, 1,
@@ -167,6 +164,6 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
                 4
         );
 
-        Text.render(renderData, type, 32, rect.left / 960f, rect.top / 720f);
+        Text.render(renderData, type, 32, rect.left / 960f, 1f - (rect.top / 720f));
     }
 }
