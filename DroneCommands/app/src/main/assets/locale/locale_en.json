@@ -41,5 +41,26 @@
     "point_move_failed": "Point name %s not found!",
     "connection_failed": "Connection failed! Try again.",
     "flip_failed": "Flip failed!"
+  },
+  "Settings": {
+    "frame_rate_title": "Framerate",
+    "frame_rate_desc": "The framerate of the drone video",
+    "mode_title": "Mode",
+    "mode_desc": "Choose between online and offline models",
+    "online_title": "Online",
+    "online_desc": "Use online model for predictions",
+    "offline_title": "Offline",
+    "offline_desc": "Use offline mode for predictions",
+    "app_language_title": "App Language",
+    "app_language_desc": "Choose between various languages",
+    "en": "English",
+    "tr": "Turkish",
+    "language_title": "Language",
+    "language_desc": "The language to be recognized",
+    "model_title": "Model",
+    "model_desc": "The model to be used to recognize the voice of the user",
+    "vosk_desc": "Offline model",
+    "gladia_desc": "Online model",
+    "voice_title": "Voice"
   }
 }

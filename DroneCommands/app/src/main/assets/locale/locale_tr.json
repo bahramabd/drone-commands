@@ -41,5 +41,26 @@
     "point_move_failed": "%s noktası bulunamadı!",
     "connection_failed": "Bağlantı başarısız! Tekrar deneyin.",
     "flip_failed": "Takla başarısız!"
+  },
+  "Settings": {
+    "frame_rate_title": "Kare hızı",
+    "frame_rate_desc": "Drone videosunun kare hızı",
+    "mode_title": "Mod",
+    "mode_desc": "Çevrimiçi/çevrimdışı modeller arasında geçiş yap",
+    "online_title": "Çevrimiçi",
+    "online_desc": "Tahminler için çevrimiçi modu kullan",
+    "offline_title": "Çevrimdışı",
+    "offline_desc": "Tahminler için çevrimdışı modu kullan",
+    "app_language_title": "Uygulama Dili",
+    "app_language_desc": "Çeşitli diller arasında geçiş yap",
+    "en": "İngilizce",
+    "tr": "Türkçe",
+    "language_title": "Çevrilecek Dil",
+    "language_desc": "Tanımlanacak metin dili",
+    "model_title": "Çeviri Modeli",
+    "model_desc": "Kullanıcı sesini anlamada kullanılacak model",
+    "vosk_desc": "Çevrimdışı model",
+    "gladia_desc": "Çevrimiçi model",
+    "voice_title": "Ses"
   }
 }

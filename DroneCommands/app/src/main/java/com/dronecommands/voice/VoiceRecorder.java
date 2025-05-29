@@ -9,6 +9,7 @@ import com.dronecommands.application.SettingsManager.MultiChoice;
 import com.dronecommands.application.SettingsManager.Setting;
 import com.dronecommands.application.SettingsManager.SettingsPage;
 import com.dronecommands.application.ui.MainActivity;
+import com.dronecommands.localization.LocalizationManager;
 import com.dronecommands.pipeline.OfflineConversionPipeline;
 import com.dronecommands.pipeline.OnlineConversionPipeline;
 
@@ -19,8 +20,8 @@ import java.util.TreeMap;
 public enum VoiceRecorder {
     Instance;
 
-    public static final MultiChoice.Choice VOSK = new MultiChoice.Choice("Vosk", "Offline model");
-    public static final MultiChoice.Choice GLADIA = new MultiChoice.Choice("Gladia", "Online model");
+    public static final MultiChoice.Choice VOSK = new MultiChoice.Choice("Vosk", LocalizationManager.getString("vosk_desc"));
+    public static final MultiChoice.Choice GLADIA = new MultiChoice.Choice("Gladia", LocalizationManager.getString("gladia_desc"));
     public static final TreeMap<String, MultiChoice.Choice> MODELS = new TreeMap<>(Map.of(
             "vosk", VOSK,
             "gladia", GLADIA
@@ -37,8 +38,8 @@ public enum VoiceRecorder {
             "ja", JAPANESE
     ));
     public static final MultiChoice LANGUAGE_SETTINGS = new MultiChoice(
-            "Language",
-            "The language to be recognized",
+            LocalizationManager.getString("language_title"),
+            LocalizationManager.getString("language_desc"),
             "en",
             VOSK_LANGUAGES,
             Instance::setLanguage
@@ -51,8 +52,8 @@ public enum VoiceRecorder {
             "ja", JAPANESE
     ));
     public static final MultiChoice MODEL_SETTINGS = new MultiChoice(
-            "Model",
-            "The model to be used to recognize the voice of the user",
+            LocalizationManager.getString("model_title"),
+            LocalizationManager.getString("model_desc"),
             "vosk",
             MODELS,
             Instance::changeModel
@@ -62,7 +63,7 @@ public enum VoiceRecorder {
             "language", LANGUAGE_SETTINGS
     ));
     public static final SettingsPage PAGE = new SettingsPage(
-            "Voice", SETTINGS
+            LocalizationManager.getString("voice_title"), SETTINGS
     );
     public MainActivity context;
     Vosk vosk_model;

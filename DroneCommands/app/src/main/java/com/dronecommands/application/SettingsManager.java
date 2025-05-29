@@ -39,35 +39,41 @@ public enum SettingsManager {
                             new TreeMap<>(Map.of(
                                     "framerate",
                                     new Integer(
-                                            "Framerate",
-                                            "The framerate of the drone video",
+                                            LocalizationManager.getString("frame_rate_title"),
+                                            LocalizationManager.getString("frame_rate_desc"),
                                             i -> Log.d("CALLBACK", "Framerate is " + i)
                                     ),
                                     "mode", new MultiChoice(  // Add MultiChoice to the correct TreeMap
-                                            "Mode",
-                                            "Choose between online and offline models",
+                                            LocalizationManager.getString("mode_title"),
+                                            LocalizationManager.getString("mode_desc"),
                                             "online",  // Default value for the setting
                                             new TreeMap<>(Map.of(
-                                                    "online", new MultiChoice.Choice("Online", "Use online model for predictions"),
-                                                    "offline", new MultiChoice.Choice("Offline", "Use offline model for predictions")
+                                                    "online", new MultiChoice.Choice(
+                                                            LocalizationManager.getString("online_title"),
+                                                            LocalizationManager.getString("online_desc")
+                                                    ),
+                                                    "offline", new MultiChoice.Choice(
+                                                            LocalizationManager.getString("offline_title"),
+                                                            LocalizationManager.getString("offline_desc")
+                                                    )
                                             )),
                                             (newValue) -> {
                                                 // When mode is changed, save the setting and switch the model
                                                 Log.d("SettingsManager", "Mode changed to: " + newValue);
-                                                switchMode((String) newValue);  // Explicit cast to String
+                                                switchMode((String) newValue);
                                             }
                                     )
                             ))
                     ), "lang", new SettingsPage(
-                            "App Language",
+                            LocalizationManager.getString("app_language_title"),
                             new TreeMap<>(Map.of(
                                     "language", new MultiChoice(  // Add MultiChoice to the correct TreeMap
-                                            "App Language",
-                                            "Choose between various languages.",
+                                            LocalizationManager.getString("app_language_title"),
+                                            LocalizationManager.getString("app_language_desc"),
                                             "tr",  // Default value for the setting
                                             new TreeMap<>(Map.of(
-                                                    "en", new MultiChoice.Choice("English", ""),
-                                                    "te", new MultiChoice.Choice("Turkish", "")
+                                                    "en", new MultiChoice.Choice(LocalizationManager.getString("en"), ""),
+                                                    "tr", new MultiChoice.Choice(LocalizationManager.getString("tr"), "")
                                             )),
                                             (newValue) -> {
                                                 // Change app language.

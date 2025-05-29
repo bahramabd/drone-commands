@@ -30,6 +30,12 @@ public final class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Localization init (DO NOT CHANGE ITS LOCATION)
+        Locale current = getResources().getConfiguration().getLocales().get(0);
+        String lang = current.getLanguage(); // e.g., "en"
+        LocalizationManager.loadLanguage(this, "tr");
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -64,10 +70,6 @@ public final class MainActivity extends AppCompatActivity {
         // Initialize BOTH pipelines, pick which one to execute later.
         initPipelines();
 
-        // Localization init
-        Locale current = getResources().getConfiguration().getLocales().get(0);
-        String lang = current.getLanguage(); // e.g., "en"
-        LocalizationManager.loadLanguage(this, lang);
     }
 
     @Override
