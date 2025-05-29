@@ -50,9 +50,17 @@ public class DroneCommandExecutor {
     }
 
     public void newDroneAndConnect() {
-        this.drone = new WifiDroneFactory().build();
-        drone.addStateListener(new StateListener() {
 
+        if (drone != null) {
+
+            if (drone.isConnected()) {
+                drone.disconnect();
+            }
+            drone.close();
+        }
+        drone = new WifiDroneFactory().build();
+
+        drone.addStateListener(new StateListener() {
             long lastUpdate = System.nanoTime();
 
             @Override
@@ -60,7 +68,7 @@ public class DroneCommandExecutor {
                 long currentTime = System.nanoTime();
                 double dt = (currentTime - lastUpdate) / 1_000_000_000.0; // in seconds
                 lastUpdate = currentTime;
-                SessionManager.getInstance().updatePosition(newState, dt);
+                // SessionManager.getInstance().updatePosition(newState, dt);
             }
         });
         connect();
@@ -119,15 +127,18 @@ public class DroneCommandExecutor {
         });
     }
 
-    // TODO session manager
     @Tool("Executes a flip command.")
     public void flip(FlipDirection direction) {
-        try {
-            drone.flip(direction);
-        } catch (Exception e) {
-            Log.e(TAG, "Error executing a flip command! Reason: " + e.getMessage());
-            showToast("Flip failed!");
-        }
+
+        queueDroneCommand(() -> {
+            try {
+                drone.flip(direction);
+            } catch (Exception e) {
+                Log.e(TAG, "Error executing a flip command! Reason: " + e.getMessage());
+                showToast("Flip failed!");
+            }
+        });
+
     }
 
     @Tool("Returns the barometer value of the drone.")
@@ -135,7 +146,9 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                showToast("Barometer value is " + drone.fetchBarometer());
+                double baro = drone.fetchBarometer();
+                Log.d(TAG, "Barometer value: " + baro);
+                showToast("Barometer value is " + baro);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get barometer value! Reason: " + e.getMessage());
                 showToast("Failed to get barometer value!");
@@ -145,11 +158,12 @@ public class DroneCommandExecutor {
     }
 
     @Tool("Returns the temperature of the drone.")
-    public void getTemp() {
-
+    public void getTemperature() {
         queueDroneCommand(() -> {
             try {
-                showToast("Temperature: " + drone.fetchTemperature());
+                int temp = drone.fetchTemperature();
+                Log.d(TAG, "Temperature: " + temp);
+                showToast("Temperature: " + temp);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get temperature! Reason: " + e.getMessage());
                 showToast("Failed to get temperature!");
@@ -160,10 +174,11 @@ public class DroneCommandExecutor {
 
     @Tool("Get height value of the drone.")
     public void getHeight() {
-
         queueDroneCommand(() -> {
             try {
-                showToast("Drone height: " + drone.fetchHeight());
+                int height = drone.fetchHeight();
+                Log.d(TAG, "Drone height: " + height);
+                showToast("Drone height: " + height);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get height value! Reason: " + e.getMessage());
                 showToast("Failed to get height value!");
@@ -176,7 +191,9 @@ public class DroneCommandExecutor {
     public void getBattery() {
         queueDroneCommand(() -> {
             try {
-                showToast("Battery level is " + drone.fetchBattery());
+                int battery = drone.fetchBattery();
+                Log.d(TAG, "Battery level is " + battery);
+                showToast("Battery level is " + battery);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get battery level. Reason: " + e.getMessage());
                 showToast("Failed to get battery level!");
@@ -206,7 +223,9 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                showToast("Drone speed is " + drone.fetchSpeed());
+                double speed = drone.fetchSpeed();
+                Log.d(TAG, "Drone speed is " + speed);
+                showToast("Drone speed is " + speed);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get speed! Reason: " + e.getMessage());
                 showToast("Failed to get speed!");
@@ -220,7 +239,9 @@ public class DroneCommandExecutor {
 
         queueDroneCommand(() -> {
             try {
-                showToast("Motor time: " + drone.fetchMotorTime());
+                int motorTime = drone.fetchMotorTime();
+                Log.d(TAG, "Motor time: " + motorTime);
+                showToast("Motor time: " + motorTime);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get time! Reason: " + e.getMessage());
                 showToast("Failed to get time!");
@@ -272,7 +293,7 @@ public class DroneCommandExecutor {
                     Log.d(TAG, "Drone rotated " + direction + " " + step + " degrees");
 
                 } catch (Exception e) {
-                    Log.d(TAG, "Failed to rotate " + direction + "! reason: " + e.getMessage());
+                    Log.e(TAG, "Failed to rotate " + direction + "! reason: " + e.getMessage());
                 }
                 remainingDegrees -= step;
 
@@ -280,6 +301,59 @@ public class DroneCommandExecutor {
         });
     }
 
+
+    @Tool("Fly at a curve according to the two given coordinates at given speed.")
+    public void curve(int x1, int y1, int z1, int x2, int y2, int z2, @P("Drone speed in cm/s") int speed) {
+
+        queueDroneCommand(() -> {
+            try {
+                drone.curve(x1, y1, z1, x2, y2, z2, speed);
+            } catch (Exception e) {
+                Log.e(TAG, "Curve command failed! Reason: " + e.getMessage());
+                showToast("Curve command failed!");
+            }
+        });
+
+    }
+
+
+    @Tool("Set drone speed to given value in cm/s.")
+    public void setSpeed(int speed) {
+
+        if (speed > 100) {
+            Log.e(TAG, "Requested drone speed is too high!");
+            showToast("Requested speed too high! Aborted.");
+            return;
+        } else if (speed < 10) {
+            Log.e(TAG, "Requested drone speed is too low!");
+            showToast("Requested speed too low! Aborted.");
+            return;
+        }
+
+        queueDroneCommand(() -> {
+            try {
+                drone.setSpeed(speed);
+                Log.d(TAG, "Set drone speed to " + speed);
+            } catch (Exception e) {
+                Log.e(TAG, "Set drone speed failed! Reason: " + e.getMessage());
+                showToast("Failed to set drone speed!");
+            }
+        });
+    }
+
+    @Tool("Sets video stream on/off.")
+    public void setVideo(boolean enabled) {
+        queueDroneCommand(() -> {
+            try {
+                drone.setStreaming(enabled);
+                Log.d(TAG, "Video stream " + (enabled ? "on!" : "off!"));
+                showToast("Video stream " + (enabled ? "on!" : "off!"));
+            } catch (Exception e) {
+                Log.e(TAG, "Video stream " + (enabled ? "on" : "off") + " failed! Reason : " + e.getMessage());
+                showToast("Stream " + (enabled ? "on" : "off") + " failed!");
+            }
+        });
+    }
 
     // TODO testing
     @Tool("Move to the given point referred by its point name.")
@@ -353,15 +427,6 @@ public class DroneCommandExecutor {
         Log.d(TAG, "Command Logged: " + command);
     }
 
-    public void setVideo(boolean enabled) {
-        queueDroneCommand(() -> {
-            try {
-                drone.setStreaming(enabled);
-            } catch (Exception e) {
-                Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
-            }
-        });
-    }
 
     private void showToast(String message) {
         Application.currentActivity.get().runOnUiThread(new ToastExecutor(message));
