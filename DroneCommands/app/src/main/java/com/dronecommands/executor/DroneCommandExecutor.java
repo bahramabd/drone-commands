@@ -4,6 +4,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.dronecommands.application.Application;
+import com.dronecommands.localization.LocalizationManager;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -88,10 +89,10 @@ public class DroneCommandExecutor {
                 drone.connect();
                 startKeepAliveTimer();
                 SessionManager.getInstance().setDroneStatus("Idle");
-                showToast("Connected!");
+                showToast(LocalizationManager.getString("connection_success"));
             } catch (Exception e) {
                 Log.e(TAG, "Connection failed! Reason: " + e.getMessage());
-                showToast("Connection failed! Try again.");
+                showToast(LocalizationManager.getString("connection_failed"));
             }
         });
     }
@@ -102,11 +103,11 @@ public class DroneCommandExecutor {
             try {
                 drone.takeoff();
                 SessionManager.getInstance().setDroneStatus("Flying");
-                showToast("Taking off!");
+                showToast(LocalizationManager.getString("takeoff_success"));
             } catch (Exception e) {
                 Log.e(TAG, "Takeoff failed! Reason: " + e.getMessage());
                 SessionManager.getInstance().setDroneStatus("Idle");
-                showToast("Takeoff failed!");
+                showToast(LocalizationManager.getString("takeoff_failed"));
             }
         });
     }
@@ -117,12 +118,12 @@ public class DroneCommandExecutor {
             try {
                 drone.land();
                 SessionManager.getInstance().setDroneStatus("Idle");
-                showToast("Landing!");
+                showToast(LocalizationManager.getString("landing_success"));
 
             } catch (Exception e) {
                 Log.e(TAG, "Landing failed! Reason: " + e.getMessage());
                 SessionManager.getInstance().setDroneStatus("Flying");
-                showToast("Could not land!");
+                showToast(LocalizationManager.getString("landing_failed"));
             }
         });
     }
@@ -135,7 +136,7 @@ public class DroneCommandExecutor {
                 drone.flip(direction);
             } catch (Exception e) {
                 Log.e(TAG, "Error executing a flip command! Reason: " + e.getMessage());
-                showToast("Flip failed!");
+                showToast(LocalizationManager.getString("flip_failed"));
             }
         });
 
@@ -148,10 +149,10 @@ public class DroneCommandExecutor {
             try {
                 double baro = drone.fetchBarometer();
                 Log.d(TAG, "Barometer value: " + baro);
-                showToast("Barometer value is " + baro);
+                showToast(String.format(LocalizationManager.getString("barometer_success"), baro));
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get barometer value! Reason: " + e.getMessage());
-                showToast("Failed to get barometer value!");
+                showToast(LocalizationManager.getString("barometer_failed"));
             }
         });
 
@@ -163,10 +164,10 @@ public class DroneCommandExecutor {
             try {
                 int temp = drone.fetchTemperature();
                 Log.d(TAG, "Temperature: " + temp);
-                showToast("Temperature: " + temp);
+                showToast(String.format(LocalizationManager.getString("temp_success"), temp));
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get temperature! Reason: " + e.getMessage());
-                showToast("Failed to get temperature!");
+                showToast(LocalizationManager.getString("temp_failed"));
             }
         });
 
@@ -178,10 +179,10 @@ public class DroneCommandExecutor {
             try {
                 int height = drone.fetchHeight();
                 Log.d(TAG, "Drone height: " + height);
-                showToast("Drone height: " + height);
+                showToast(LocalizationManager.getString("height_success") + height);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get height value! Reason: " + e.getMessage());
-                showToast("Failed to get height value!");
+                showToast(LocalizationManager.getString("height_failed"));
             }
 
         });
@@ -192,11 +193,11 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 int battery = drone.fetchBattery();
-                Log.d(TAG, "Battery level is " + battery);
+                showToast(String.format(LocalizationManager.getString("battery_success"), battery));
                 showToast("Battery level is " + battery);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get battery level. Reason: " + e.getMessage());
-                showToast("Failed to get battery level!");
+                showToast(LocalizationManager.getString("battery_failed"));
             }
         });
 
@@ -208,10 +209,10 @@ public class DroneCommandExecutor {
         queueDroneCommand(() -> {
             try {
                 int[] result = drone.fetchAttitude();
-                showToast("Attitude {x:" + result[0] + " y:" + result[1] + " z:" + result[2] + "}");
+                showToast(String.format(LocalizationManager.getString("attitude_success"), result[0], result[1], result[2]));
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get attitude value! Reason: " + e.getMessage());
-                showToast("Failed to get attitude value!");
+                showToast(LocalizationManager.getString("attitude_failed"));
             }
         });
 
@@ -225,10 +226,10 @@ public class DroneCommandExecutor {
             try {
                 double speed = drone.fetchSpeed();
                 Log.d(TAG, "Drone speed is " + speed);
-                showToast("Drone speed is " + speed);
+                showToast(LocalizationManager.getString("speed_success") + speed);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get speed! Reason: " + e.getMessage());
-                showToast("Failed to get speed!");
+                showToast(LocalizationManager.getString("speed_failed"));
             }
         });
 
@@ -241,10 +242,10 @@ public class DroneCommandExecutor {
             try {
                 int motorTime = drone.fetchMotorTime();
                 Log.d(TAG, "Motor time: " + motorTime);
-                showToast("Motor time: " + motorTime);
+                showToast(LocalizationManager.getString("time_success") + motorTime);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to get time! Reason: " + e.getMessage());
-                showToast("Failed to get time!");
+                showToast(LocalizationManager.getString("time_failed"));
             }
         });
 
@@ -254,7 +255,7 @@ public class DroneCommandExecutor {
     public void move(MovementDirection direction, short distance) {
         if (distance < 20) {
             Log.e(TAG, "Move failed! Reason: Minimum distance for " + direction + " movement is 20 cm");
-            showToast("Move failed! Minimum distance for movement is 20 cm.");
+            showToast(LocalizationManager.getString("move_failed_1"));
             return;
         }
 
@@ -265,10 +266,12 @@ public class DroneCommandExecutor {
                 try {
                     drone.moveDirection(direction, step);
                     SessionManager.getInstance().setLastCommand("Fly " + direction + " " + distance + " cm");
-                    Log.d(TAG, "Drone moved " + direction + " " + step + " cm");
+                    showToast(String.format(LocalizationManager.getString("move_success"), step));
 
                 } catch (Exception e) {
                     Log.e(TAG, "Failed to move " + direction + "!" + " reason: " + e.getMessage());
+                    showToast(LocalizationManager.getString("move_failed"));
+                    break;
                 }
                 remainingDistance -= step;
             }
@@ -290,10 +293,11 @@ public class DroneCommandExecutor {
                 try {
                     drone.turn(direction, step);
                     SessionManager.getInstance().setLastCommand("Rotate " + direction + " " + degrees + "°");
-                    Log.d(TAG, "Drone rotated " + direction + " " + step + " degrees");
+                    showToast(String.format(LocalizationManager.getString("rotate_success"), step));
 
                 } catch (Exception e) {
                     Log.e(TAG, "Failed to rotate " + direction + "! reason: " + e.getMessage());
+                    showToast(LocalizationManager.getString("rotate_failed"));
                 }
                 remainingDegrees -= step;
 
@@ -310,7 +314,7 @@ public class DroneCommandExecutor {
                 drone.curve(x1, y1, z1, x2, y2, z2, speed);
             } catch (Exception e) {
                 Log.e(TAG, "Curve command failed! Reason: " + e.getMessage());
-                showToast("Curve command failed!");
+                showToast(LocalizationManager.getString("curve_failed"));
             }
         });
 
@@ -322,21 +326,21 @@ public class DroneCommandExecutor {
 
         if (speed > 100) {
             Log.e(TAG, "Requested drone speed is too high!");
-            showToast("Requested speed too high! Aborted.");
+            showToast(LocalizationManager.getString("speed_set_too_high"));
             return;
         } else if (speed < 10) {
             Log.e(TAG, "Requested drone speed is too low!");
-            showToast("Requested speed too low! Aborted.");
+            showToast(LocalizationManager.getString("speed_set_too_low"));
             return;
         }
 
         queueDroneCommand(() -> {
             try {
                 drone.setSpeed(speed);
-                Log.d(TAG, "Set drone speed to " + speed);
+                showToast(String.format(LocalizationManager.getString("speed_set_success"), speed));
             } catch (Exception e) {
                 Log.e(TAG, "Set drone speed failed! Reason: " + e.getMessage());
-                showToast("Failed to set drone speed!");
+                showToast(LocalizationManager.getString("speed_set_failed"));
             }
         });
     }
@@ -347,10 +351,10 @@ public class DroneCommandExecutor {
             try {
                 drone.setStreaming(enabled);
                 Log.d(TAG, "Video stream " + (enabled ? "on!" : "off!"));
-                showToast("Video stream " + (enabled ? "on!" : "off!"));
+                showToast(LocalizationManager.getString(enabled ? "video_on_success" : "video_off_success"));
             } catch (Exception e) {
                 Log.e(TAG, "Video stream " + (enabled ? "on" : "off") + " failed! Reason : " + e.getMessage());
-                showToast("Stream " + (enabled ? "on" : "off") + " failed!");
+                showToast(LocalizationManager.getString(enabled ? "video_on_failed" : "video_off_failed"));
             }
         });
     }
@@ -362,12 +366,13 @@ public class DroneCommandExecutor {
         DronePosition target = getLocation(pointName);
         if (target == null) {
             Log.e(TAG, "Error: Location '" + pointName + "' not found.");
-            showToast("Point name " + pointName + " not found!");
+            showToast(String.format(LocalizationManager.getString("point_move_failed"), pointName));
             return;
         }
 
         Log.d(TAG, "Moving to point " + pointName);
-        showToast("Moving to point " + pointName + ".");
+        showToast(String.format(LocalizationManager.getString("point_move_success"), pointName));
+
 
         SessionManager sessionManager = SessionManager.getInstance();
         short pathX = (short) (target.getPosX() - sessionManager.getPosX());
@@ -390,8 +395,7 @@ public class DroneCommandExecutor {
 
         // Allow overwrites
         locationMap.put(pointName, new DronePosition(sessionManager.getPosX(), sessionManager.getPosY(), sessionManager.getPosZ()));
-        Log.d(TAG, "Point name " + pointName + " saved.");
-        showToast("Point name " + pointName + " saved.");
+        showToast(String.format(LocalizationManager.getString("point_save_success"), pointName));
     }
 
 

@@ -20,6 +20,7 @@ import androidx.annotation.Nullable;
 import com.dronecommands.R;
 import com.dronecommands.algorithm.Text;
 import com.dronecommands.application.ui.MainActivity;
+import com.dronecommands.localization.LocalizationManager;
 import com.dronecommands.voice.VoiceRecorder;
 
 import java.lang.ref.WeakReference;
@@ -45,7 +46,7 @@ public enum SettingsManager {
                                     "mode", new MultiChoice(  // Add MultiChoice to the correct TreeMap
                                             "Mode",
                                             "Choose between online and offline models",
-                                            "offline",  // Default value for the setting
+                                            "online",  // Default value for the setting
                                             new TreeMap<>(Map.of(
                                                     "online", new MultiChoice.Choice("Online", "Use online model for predictions"),
                                                     "offline", new MultiChoice.Choice("Offline", "Use offline model for predictions")
@@ -54,6 +55,23 @@ public enum SettingsManager {
                                                 // When mode is changed, save the setting and switch the model
                                                 Log.d("SettingsManager", "Mode changed to: " + newValue);
                                                 switchMode((String) newValue);  // Explicit cast to String
+                                            }
+                                    )
+                            ))
+                    ), "lang", new SettingsPage(
+                            "App Language",
+                            new TreeMap<>(Map.of(
+                                    "language", new MultiChoice(  // Add MultiChoice to the correct TreeMap
+                                            "App Language",
+                                            "Choose between various languages.",
+                                            "tr",  // Default value for the setting
+                                            new TreeMap<>(Map.of(
+                                                    "en", new MultiChoice.Choice("English", ""),
+                                                    "te", new MultiChoice.Choice("Turkish", "")
+                                            )),
+                                            (newValue) -> {
+                                                // Change app language.
+                                                LocalizationManager.loadLanguage(Application.currentActivity.get(), (String) newValue);
                                             }
                                     )
                             ))

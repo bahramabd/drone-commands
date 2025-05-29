@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
 import com.dronecommands.executor.SessionManager;
+import com.dronecommands.localization.LocalizationManager;
 import com.dronecommands.logging.AppLogger;
 import com.dronecommands.logging.LogUploader;
 import com.dronecommands.pipeline.OfflineConversionPipeline;
@@ -23,6 +24,7 @@ import com.dronecommands.voice.VoiceRecorder;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
+import java.util.Locale;
 
 public final class MainActivity extends AppCompatActivity {
     @Override
@@ -61,6 +63,11 @@ public final class MainActivity extends AppCompatActivity {
 
         // Initialize BOTH pipelines, pick which one to execute later.
         initPipelines();
+
+        // Localization init
+        Locale current = getResources().getConfiguration().getLocales().get(0);
+        String lang = current.getLanguage(); // e.g., "en"
+        LocalizationManager.loadLanguage(this, lang);
     }
 
     @Override
@@ -70,8 +77,8 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void initPipelines() {
-//        OnlineConversionPipeline onlinePipeline = OnlineConversionPipeline.getInstance();
-//        OfflineConversionPipeline offlinePipeline = OfflineConversionPipeline.getInstance();
+        OnlineConversionPipeline.getInstance();
+        OfflineConversionPipeline.getInstance();
     }
 
     @Override
