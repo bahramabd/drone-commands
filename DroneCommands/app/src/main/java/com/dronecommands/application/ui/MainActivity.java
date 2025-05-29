@@ -70,8 +70,8 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void initPipelines() {
-        OnlineConversionPipeline onlinePipeline = OnlineConversionPipeline.getInstance();
-        OfflineConversionPipeline offlinePipeline = OfflineConversionPipeline.getInstance();
+//        OnlineConversionPipeline onlinePipeline = OnlineConversionPipeline.getInstance();
+//        OfflineConversionPipeline offlinePipeline = OfflineConversionPipeline.getInstance();
     }
 
     @Override

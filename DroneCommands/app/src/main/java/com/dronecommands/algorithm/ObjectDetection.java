@@ -19,7 +19,7 @@ public class ObjectDetection {
         model = EfficientdetLite2.newInstance(context);
     }
 
-    public ArrayList<Result> detectHuman(Bitmap frame) {
+    public ArrayList<Result> detect(Bitmap frame) {
         final var image = TensorImage.fromBitmap(frame);
         final EfficientdetLite2.Outputs outputs = model.process(image);
         final var detectionResults = outputs.getDetectionResultList();
@@ -33,9 +33,7 @@ public class ObjectDetection {
             }
 
             final var location = result.getLocationAsRectF();
-            if (category.equals("person")) {
-                detections.add(new Result(location, category));
-            }
+            detections.add(new Result(location, category));
         }
         return detections;
     }

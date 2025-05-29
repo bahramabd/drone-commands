@@ -12,6 +12,7 @@ import com.dronecommands.application.ui.VideoSurface;
 import com.dronecommands.drone.video.VideoProvider;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -23,8 +24,8 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     final VideoSurface surface;
     Shader squareShader;
     Square square;
-    Square frame;
     Texture videoTexture;
+    Texture fontTexture;
     long frameNumber = 0;
     ObjectDetection detector;
     int width, height;
@@ -48,14 +49,24 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
             Log.d("SHADER", "Successfully created shaders");
         } catch (IOException e) {
             Log.e("SHADER", "Shader creation error", e);
+            return;
         }
         square = new Square();
-        frame = new Square();
         videoTexture = new Texture(960, 720);
+        try {
+            fontTexture = new Texture(Application.getRawAsset(context, "font.png"));
+        } catch (IOException e) {
+            Log.e("TEXTURE", "Font texture creation error", e);
+            return;
+        }
 
         final var renderHeight = this.height;
         final var renderWidth = (int) (ASPECT_RATIO * this.height);
         final var blackBoxWidth = this.width - renderWidth;
+
+        GLES30.glEnable(GLES30.GL_BLEND);
+        GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA);
+
         GLES30.glViewport(blackBoxWidth / 2, 0, renderWidth, renderHeight);
         GLES30.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     }
@@ -77,24 +88,35 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         if (frameData == null) {
             return;
         }
-        //final var detections = detector.detectHuman(frameData);
-        //Log.d("Detection", "Detected " + detections.size() + " hyumans");
-        //if (!detections.isEmpty()) {
-        //    final var detection = detections.get(0);
-        //    Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
-        //}
-        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
+        squareShader.use();
+        final var renderData = new ArrayList<RenderData>();
         videoTexture.setTexture(frameData);
 
-        square.render(new RenderData(squareShader, frameNumber, videoTexture, width, height));
+        videoTexture.use(Renderable.SCREEN_TEXTURE);
+        fontTexture.use(Renderable.FONT_TEXTURE);
 
-        //frame.borderWidth(4);
-        //for (final var detection : detections) {
-            //final var r = detection.location();
-            //frame.rect(new RectF(r.left / width, 1.0f - r.top / height, r.right / width, 1.0f - r.bottom / height));
-            //frame.render(new RenderData(squareShader, frameNumber, null, width, height));
-        //}
+        final var screenTextureLocation = squareShader.getUniformLocation("screen_texture");
+        final var fontTextureLocation = squareShader.getUniformLocation("font_texture");
+        GLES30.glUniform1i(screenTextureLocation, Renderable.SCREEN_TEXTURE);
+        GLES30.glUniform1i(fontTextureLocation, Renderable.FONT_TEXTURE);
 
+        screenQuad(renderData);
+
+        final var detections = detector.detect(frameData);
+        if (!detections.isEmpty()) {
+            Log.d("Detection", "Detected " + detections.size() + " humans");
+            final var detection = detections.get(0);
+            Log.d("Detection", "Detected " + detection.category() + " at " + detection.location());
+        }
+        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT);
+
+        for (final var detection : detections) {
+            final var rect = detection.location();
+            final var type = detection.category();
+            match(renderData, type.toUpperCase(), rect);
+        }
+
+        square.render(renderData);
         frameNumber += 1;
     }
 
@@ -104,5 +126,44 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
 
     public void stop() {
         provider.stop();
+    }
+
+    void screenQuad(ArrayList<RenderData> renderData) {
+        renderData.add(
+                new RenderData(
+                        0f, 0f,
+                        1f, 1f,
+                        0f, 0f,
+                        1f, 1f,
+                        0f, 0f,
+                        Renderable.SCREEN_TEXTURE, RenderData.SCREEN
+                )
+        );
+    }
+
+    void frame(ArrayList<RenderData> renderData, float offsetX, float offsetY, float width, float height, int border) {
+        renderData.add(
+                new RenderData(
+                        offsetX, offsetY,
+                        width, height,
+                        0, 0,
+                        1, 1,
+                        border / (width * 960f), border / (height * 720f),
+                        Renderable.SCREEN_TEXTURE, RenderData.FRAME
+                )
+        );
+    }
+
+    void match(ArrayList<RenderData> renderData, String type, RectF rect) {
+        final var width = rect.right - rect.left;
+        final var height = rect.bottom - rect.top;
+        frame(
+                renderData,
+                rect.left / 960f, rect.top / 720f,
+                width / 960f, height / 720f,
+                4
+        );
+
+        Text.render(renderData, type, 32, rect.left / 960f, 1f - (rect.top / 720f));
     }
 }
