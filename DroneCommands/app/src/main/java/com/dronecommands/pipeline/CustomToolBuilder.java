@@ -45,8 +45,6 @@ public class CustomToolBuilder {
     }
 
     public void addCustomTools(String commandJson) {
-
-        // start from scratch (might be resource intensive don't care)
         toolPairs.clear();
         customCommandNames.clear();
 
