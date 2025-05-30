@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dronecommands.R;
+import com.dronecommands.localization.LocalizationManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,11 +100,11 @@ public class OrderSelectedActionsActivity extends AppCompatActivity {
                 UserDefinedCommand userCommand = new UserDefinedCommand(triggerPhrase, finalCommands);
                 storageManager.addCommand(userCommand);
 
-                Toast.makeText(this, "Command saved successfully!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("save_success"), Toast.LENGTH_SHORT).show();
                 finish(); // close
             } catch (Exception e) {
                 Log.e(TAG, "Error during final save", e);
-                Toast.makeText(this, "Failed to save command.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("save_fail"), Toast.LENGTH_SHORT).show();
             }
         });
     }

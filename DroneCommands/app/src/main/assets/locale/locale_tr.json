@@ -68,11 +68,31 @@
     "settings_text": "Hedef dil, çevrimiçi/dışı modlara geçiş ve dahası.",
     "record_title": "Drone sizi dinliyor!",
     "record_text": "Sesini kaydetmek için butona bas. İşleme almak için durdur. Tanınan metin işlendikten sonra ekrana yansıtılacak.",
-    "voice_title": "Voice",
+    "voice_title": "Ses",
     "voice_text": "Modlar arası geçiş ve dil ayarlarını burada bulabilirsin.",
     "search_title": "Tüm ayarlar ortak bir yerde",
     "search_text": "Arama özelliğini kullanarak istediğin ayara kolayca ulaşabilirsin.",
     "video_title": "Video",
-    "video_text": "Video ile alakalı ayarlar burada (vay be)"
+    "video_text": "Video ile alakalı ayarlar burada (inanılmaz)"
+  },
+  "CustomCommands": {
+    "save_fail": "Kayıt ederken bir hata oluştu.",
+    "init_fail": "Başlama kısmında hata oluştu.",
+    "oops": "Beklenmedik hata. Lütfen uygulamayı tekrar başlatın.",
+    "trigger_empty": "Tetikleyici metni girin.",
+    "param_invalid": "%s komutu için geçersiz parametre girildi.",
+    "param_incons": "%s komutu için tüm parametreleri doldurun.",
+    "zero_action": "En az bir komut seçmelisiniz.",
+    "update_success": "Komut güncellendi!",
+    "save_success": "Komut kayıt edildi!"
+  },
+  "Buttons": {
+    "connect_btn": "Bağlan",
+    "takeoff_btn": "Kaykış Yap",
+    "land_btn": "İniş Yap",
+    "video_enable_btn": "Video Aç",
+    "get_battery_btn": "Batarya",
+    "add_command_btn": "Komut Ekle",
+    "save_command_btn": "Komutu Kaydet"
   }
 }

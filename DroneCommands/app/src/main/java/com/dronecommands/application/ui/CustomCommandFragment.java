@@ -19,9 +19,7 @@ import com.dronecommands.customCommands.AddUserCommandActivity;
 import com.dronecommands.customCommands.CommandStorageManager;
 import com.dronecommands.customCommands.UserCommandListAdapter;
 import com.dronecommands.customCommands.UserDefinedCommand;
-import com.dronecommands.tutorial.Tutorial;
-import com.getkeepsafe.taptargetview.TapTarget;
-import com.getkeepsafe.taptargetview.TapTargetSequence;
+import com.dronecommands.localization.LocalizationManager;
 
 import java.util.Collections;
 import java.util.List;
@@ -44,6 +42,7 @@ public class CustomCommandFragment extends Fragment {
 
         commandListRecycler = view.findViewById(R.id.commandListRecycler);
         addCommandButton = view.findViewById(R.id.addCommandButton);
+        addCommandButton.setText(LocalizationManager.getString("add_command_btn"));
         storageManager = new CommandStorageManager(requireContext());
 
         if (commandListRecycler != null) {
@@ -76,7 +75,7 @@ public class CustomCommandFragment extends Fragment {
         if (commandListRecycler != null) {
             UserCommandListAdapter adapter = new UserCommandListAdapter(updatedList);
             commandListRecycler.setAdapter(adapter);
-           // new TestTutorial(requireActivity(), addCommandButton, commandListRecycler).start();
+            // new TestTutorial(requireActivity(), addCommandButton, commandListRecycler).start();
         }
     }
 

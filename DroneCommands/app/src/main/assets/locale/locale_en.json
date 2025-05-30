@@ -74,5 +74,25 @@
     "search_text": "Use the search feature to find your preferred setting.",
     "video_title": "Video",
     "video_text": "Video related settings goes here (duh)"
+  },
+  "CustomCommands": {
+    "save_fail": "An error occured while saving.",
+    "init_fail": "Initialization failed.",
+    "oops": "Unexpected error. Please restart.",
+    "trigger_empty": "Please enter a trigger phrase.",
+    "param_invalid": "Invalid parameter for: %s",
+    "param_incons": "Please fill all parameters for: %s",
+    "zero_action": "Please select at least one action.",
+    "update_success": "Command updated!",
+    "save_success": "Command saved!"
+  },
+  "Buttons": {
+    "connect_btn": "Connect",
+    "takeoff_btn": "Take Off",
+    "land_btn": "Land",
+    "video_enable_btn": "Enable Video",
+    "get_battery_btn": "Get Battery",
+    "add_command_btn": "Add Command",
+    "save_command_btn": "Save Command"
   }
 }

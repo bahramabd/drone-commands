@@ -34,7 +34,7 @@ public final class MainActivity extends AppCompatActivity {
         // Localization init (DO NOT CHANGE ITS LOCATION)
         Locale current = getResources().getConfiguration().getLocales().get(0);
         String lang = current.getLanguage(); // e.g., "en"
-        LocalizationManager.loadLanguage(this, "en");
+        LocalizationManager.loadLanguage(this, "tr");
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);

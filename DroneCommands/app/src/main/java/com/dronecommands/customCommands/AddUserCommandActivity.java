@@ -1,12 +1,9 @@
 package com.dronecommands.customCommands;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,9 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dronecommands.R;
-import com.dronecommands.tutorial.Tutorial;
-import com.getkeepsafe.taptargetview.TapTarget;
-import com.getkeepsafe.taptargetview.TapTargetSequence;
+import com.dronecommands.localization.LocalizationManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +44,7 @@ public class AddUserCommandActivity extends AppCompatActivity {
             triggerPhraseInput = findViewById(R.id.triggerPhraseInput);
             actionRecyclerView = findViewById(R.id.actionRecyclerView);
             saveButton = findViewById(R.id.saveCommandButton);
+            saveButton.setText(LocalizationManager.getString("save_command_btn"));
 
             commandStorageManager = new CommandStorageManager(this);
             Log.d(TAG, "Intent extras: edit_mode=" + getIntent().getBooleanExtra("edit_mode", false));
@@ -82,7 +78,7 @@ public class AddUserCommandActivity extends AppCompatActivity {
                     }
                 }
 
-                saveButton.setText("Update Command"); // Change button text if edit mode
+                saveButton.setText(LocalizationManager.getString("save_command_button")); // Change button text if edit mode
             }
 
             // --- Step 4: Setup RecyclerView ---
@@ -101,31 +97,31 @@ public class AddUserCommandActivity extends AppCompatActivity {
                         saveUserDefinedCommand();
                     } catch (Exception e) {
                         Log.e(TAG, "Error saving user-defined command", e);
-                        Toast.makeText(this, "An error occurred while saving.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, LocalizationManager.getString("save_fail"), Toast.LENGTH_SHORT).show();
                     }
                 });
             } else {
                 Log.e(TAG, "Save button not found (saveButton is null)");
             }
 
-           // new AddCommandTutorial(saveButton, triggerPhraseInput, this).start();
+            // new AddCommandTutorial(saveButton, triggerPhraseInput, this).start();
 
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreate", e);
-            Toast.makeText(this, "Initialization failed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LocalizationManager.getString("init_fail"), Toast.LENGTH_SHORT).show();
         }
     }
 
     private void saveUserDefinedCommand() {
         try {
             if (triggerPhraseInput == null || actionItems == null || commandStorageManager == null) {
-                Toast.makeText(this, "Unexpected error. Please restart.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("oops"), Toast.LENGTH_SHORT).show();
                 return;
             }
 
             String trigger = triggerPhraseInput.getText().toString().trim();
             if (trigger.isEmpty()) {
-                Toast.makeText(this, "Please enter a trigger phrase.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("trigger_empty"), Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -149,7 +145,7 @@ public class AddUserCommandActivity extends AppCompatActivity {
                                     try {
                                         command.addParameter(param, Float.parseFloat(value));
                                     } catch (NumberFormatException e) {
-                                        Toast.makeText(this, "Invalid parameter for: " + command.getActionName(), Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(this, String.format(LocalizationManager.getString("param_invalid"), command.getActionName()), Toast.LENGTH_SHORT).show();
                                         return;
                                     }
                                 }
@@ -166,7 +162,7 @@ public class AddUserCommandActivity extends AppCompatActivity {
                     }
 
                     if (missingParameter) {
-                        Toast.makeText(this, "Please fill all parameters for: " + item.getActionName(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, String.format(LocalizationManager.getString("param_incons"), item.getActionName()), Toast.LENGTH_SHORT).show();
                         return; // STOP saving if even one parameter is missing
                     }
 
@@ -175,7 +171,7 @@ public class AddUserCommandActivity extends AppCompatActivity {
             }
 
             if (selectedCommands.isEmpty()) {
-                Toast.makeText(this, "Please select at least one action.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("zero_action"), Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -183,17 +179,17 @@ public class AddUserCommandActivity extends AppCompatActivity {
 
             if (isEditMode && commandIndex >= 0) {
                 commandStorageManager.updateCommandAtIndex(commandIndex, userCommand);
-                Toast.makeText(this, "Command updated!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("update_success"), Toast.LENGTH_SHORT).show();
             } else {
                 commandStorageManager.addCommand(userCommand);
-                Toast.makeText(this, "Command saved!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LocalizationManager.getString("save_success"), Toast.LENGTH_SHORT).show();
             }
 
             finish(); // close the screen
 
         } catch (Exception e) {
             Log.e(TAG, "Error in saveUserDefinedCommand", e);
-            Toast.makeText(this, "An error occurred during saving.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LocalizationManager.getString("save_fail"), Toast.LENGTH_SHORT).show();
         }
     }
 

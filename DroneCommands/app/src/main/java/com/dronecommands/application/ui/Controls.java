@@ -15,13 +15,14 @@ import androidx.fragment.app.Fragment;
 import com.dronecommands.R;
 import com.dronecommands.drone.TelloControl;
 import com.dronecommands.executor.DroneCommandExecutor;
+import com.dronecommands.localization.LocalizationManager;
 
 import java.util.Objects;
 import java.util.function.Consumer;
 
 public final class Controls extends Fragment {
     private TelloControl control;
-    private Button connectButton, takeoffButton, landButton, enableVideoButton, getBatteryButton, rotateButton;
+    private Button connectButton, takeoffButton, landButton, enableVideoButton, getBatteryButton;
     private TextureView videoTextureView;
 
     @Override
@@ -40,12 +41,7 @@ public final class Controls extends Fragment {
 
         control = new TelloControl();
 
-        connectButton = view.findViewById(R.id.btn_connect);
-        takeoffButton = view.findViewById(R.id.btn_take_off);
-        landButton = view.findViewById(R.id.btn_land);
-        enableVideoButton = view.findViewById(R.id.btn_enable_video);
-        getBatteryButton = view.findViewById(R.id.btn_get_battery);
-        rotateButton = view.findViewById(R.id.btn_rotate_cw);
+        setButtons(view);
         videoTextureView = view.findViewById(R.id.video_texture_view);
 
         connectButton.setOnClickListener(v -> {
@@ -58,7 +54,6 @@ public final class Controls extends Fragment {
             control.enableVideoStream(new Logger());
         });
         getBatteryButton.setOnClickListener(v -> control.getBatteryStatus(new Logger()));
-        rotateButton.setOnClickListener(v -> control.rotateCW(90, new Logger()));
     }
 
     @Override
@@ -72,7 +67,22 @@ public final class Controls extends Fragment {
         landButton.setEnabled(true);
         enableVideoButton.setEnabled(true);
         getBatteryButton.setEnabled(true);
-        rotateButton.setEnabled(true);
+    }
+
+    private void setButtons(View view) {
+        connectButton = view.findViewById(R.id.btn_connect);
+        takeoffButton = view.findViewById(R.id.btn_take_off);
+        landButton = view.findViewById(R.id.btn_land);
+        enableVideoButton = view.findViewById(R.id.btn_enable_video);
+        getBatteryButton = view.findViewById(R.id.btn_get_battery);
+
+
+        connectButton.setText(LocalizationManager.getString("connect_btn"));
+        takeoffButton.setText(LocalizationManager.getString("takeoff_btn"));
+        landButton.setText(LocalizationManager.getString("land_btn"));
+        enableVideoButton.setText(LocalizationManager.getString("video_enable_btn"));
+        getBatteryButton.setText(LocalizationManager.getString("get_battery_btn"));
+
     }
 
     private static class Logger implements TelloControl.DroneCommandCallback {
