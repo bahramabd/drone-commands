@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
+import com.dronecommands.localization.LocalizationManager;
 import com.dronecommands.tutorial.Tutorial;
 import com.getkeepsafe.taptargetview.TapTarget;
 import com.getkeepsafe.taptargetview.TapTargetSequence;
@@ -51,27 +52,25 @@ public class MainFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
-        ((VideoSurface)getView().findViewById(R.id.video_surface)).stop();
+        ((VideoSurface) getView().findViewById(R.id.video_surface)).stop();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        ((VideoSurface)getView().findViewById(R.id.video_surface)).start();
+        ((VideoSurface) getView().findViewById(R.id.video_surface)).start();
     }
 
     public static class MainTutorial extends Tutorial {
 
         private static boolean isTutorialShown = false;
         final int SETTINGS_ID = R.id.settings_button;
-        // final int CUSTOM_COMMAND_ID = R.id.btn_custom_commands;
-        // final String CUSTOM_COMMAND_TITLE = "Add your own commands!";
-        // final String CUSTOM_COMMAND_TEXT = "Click on the button for details.";
-        final String SETTINGS_TITLE = "Settings";
-        final String SETTINGS_TEXT = "Switch to online/offline, target language and more.";
-        final int RECORD_ID = R.id.voice_recorder_frame;
-        final String RECORD_TITLE = "Drone is listening!";
-        final String RECORD_TEXT = "Press to start recording. Stop for the app to process your command. Resulting text will show up once processed.";
+
+        String SETTINGS_TITLE = LocalizationManager.getString("settings_title");
+        String SETTINGS_TEXT = LocalizationManager.getString("settings_text");
+        int RECORD_ID = R.id.voice_recorder_frame;
+        String RECORD_TITLE = LocalizationManager.getString("record_title");
+        String RECORD_TEXT = LocalizationManager.getString("record_text");
 
         private void start() {
 

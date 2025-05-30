@@ -62,5 +62,17 @@
     "vosk_desc": "Çevrimdışı model",
     "gladia_desc": "Çevrimiçi model",
     "voice_title": "Ses"
+  },
+  "Tutorial": {
+    "settings_title": "Ayarlar",
+    "settings_text": "Hedef dil, çevrimiçi/dışı modlara geçiş ve dahası.",
+    "record_title": "Drone sizi dinliyor!",
+    "record_text": "Sesini kaydetmek için butona bas. İşleme almak için durdur. Tanınan metin işlendikten sonra ekrana yansıtılacak.",
+    "voice_title": "Voice",
+    "voice_text": "Modlar arası geçiş ve dil ayarlarını burada bulabilirsin.",
+    "search_title": "Tüm ayarlar ortak bir yerde",
+    "search_text": "Arama özelliğini kullanarak istediğin ayara kolayca ulaşabilirsin.",
+    "video_title": "Video",
+    "video_text": "Video ile alakalı ayarlar burada (vay be)"
   }
 }

@@ -43,10 +43,10 @@ public enum SettingsManager {
                                             LocalizationManager.getString("frame_rate_desc"),
                                             i -> Log.d("CALLBACK", "Framerate is " + i)
                                     ),
-                                    "mode", new MultiChoice(  // Add MultiChoice to the correct TreeMap
+                                    "mode", new MultiChoice(
                                             LocalizationManager.getString("mode_title"),
                                             LocalizationManager.getString("mode_desc"),
-                                            "online",  // Default value for the setting
+                                            "online",
                                             new TreeMap<>(Map.of(
                                                     "online", new MultiChoice.Choice(
                                                             LocalizationManager.getString("online_title"),

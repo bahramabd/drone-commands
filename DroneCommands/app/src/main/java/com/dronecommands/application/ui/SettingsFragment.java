@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import com.dronecommands.application.ui.CustomCommandFragment;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.fragment.app.Fragment;
 
 import com.dronecommands.R;
 import com.dronecommands.application.Application;
+import com.dronecommands.localization.LocalizationManager;
 import com.dronecommands.tutorial.Tutorial;
 import com.getkeepsafe.taptargetview.TapTarget;
 import com.getkeepsafe.taptargetview.TapTargetSequence;
@@ -86,15 +86,15 @@ public class SettingsFragment extends Fragment {
     public static class SettingsTutorial extends Tutorial {
 
         private static boolean isTutorialShown = false;
-        final int VOICE_SETTINGS_ID = R.id.voice_settings_button;
-        final String VOICE_SETTINGS_TITLE = "Voice";
-        final String VOICE_SETTINGS_TEXT = "Change online/offline mode and language settings.";
-        final int SEARCH_SETTINGS_ID = R.id.settings_search_button;
-        final String SEARCH_SETTINGS_TITLE = "All settings combined";
-        final String SEARCH_SETTINGS_TEXT = "Use the search feature to find your preferred setting.";
-        final int VIDEO_SETTINGS_ID = R.id.video_settings_button;
-        final String VIDEO_SETTINGS_TITLE = "Video";
-        final String VIDEO_SETTINGS_TEXT = "Video related settings goes here (duh)";
+        int VOICE_SETTINGS_ID = R.id.voice_settings_button;
+        String VOICE_SETTINGS_TITLE = LocalizationManager.getString("voice_title");
+        String VOICE_SETTINGS_TEXT = LocalizationManager.getString("voice_text");
+        int SEARCH_SETTINGS_ID = R.id.settings_search_button;
+        String SEARCH_SETTINGS_TITLE = LocalizationManager.getString("search_title");
+        String SEARCH_SETTINGS_TEXT = LocalizationManager.getString("search_text");
+        int VIDEO_SETTINGS_ID = R.id.video_settings_button;
+        String VIDEO_SETTINGS_TITLE = LocalizationManager.getString("video_title");
+        String VIDEO_SETTINGS_TEXT = LocalizationManager.getString("video_text");
 
         private void start() {
 

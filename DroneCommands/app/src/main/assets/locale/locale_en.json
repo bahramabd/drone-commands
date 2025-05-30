@@ -62,5 +62,17 @@
     "vosk_desc": "Offline model",
     "gladia_desc": "Online model",
     "voice_title": "Voice"
+  },
+  "Tutorial": {
+    "settings_title": "Settings",
+    "settings_text": "Switch target language, online/offline modes and more.",
+    "record_title": "Drone is listening!",
+    "record_text": "Press the button to start recording. Stop for the app to process your command. Recognized text will show up once processed.",
+    "voice_title": "Voice",
+    "voice_text": "Change online/offline mode and language settings.",
+    "search_title": "All settings combined",
+    "search_text": "Use the search feature to find your preferred setting.",
+    "video_title": "Video",
+    "video_text": "Video related settings goes here (duh)"
   }
 }
