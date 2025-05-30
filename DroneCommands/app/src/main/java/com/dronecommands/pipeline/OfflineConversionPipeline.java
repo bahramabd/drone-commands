@@ -12,12 +12,17 @@ import java.util.Map;
 import me.friwi.tello4j.api.world.MovementDirection;
 import me.friwi.tello4j.api.world.TurnDirection;
 
+import dev.langchain4j.agent.tool.ToolSpecification;
+import dev.langchain4j.service.tool.ToolExecutor;
 
 public class OfflineConversionPipeline implements ConversionPipeline {
 
     private static final String TAG = "OfflineConversionPipeline";
     private static OfflineConversionPipeline instance = null;
     private Predict predict;  // Reference to the Predict class
+
+    private CommandExtractor extractor;
+
 
     // Constructor
     private OfflineConversionPipeline(Context context) {
@@ -135,15 +140,173 @@ public class OfflineConversionPipeline implements ConversionPipeline {
         throw new IllegalArgumentException("Invalid movement direction: " + command);
     }
 
+    public void createExtractor() {
+        // Create a local implementation of CommandExtractor for offline processing
+        extractor = new CommandExtractor() {
+            @Override
+            public String extractCommands(String text) {
+                Log.d(TAG, "Processing command with offline extractor: " + text);
+
+                // Convert number words to digits
+                String processedText = WordToNumberConverter.convertNumberWordsInText(text);
+
+                // Check if this matches any custom commands first
+                Map<ToolSpecification, ToolExecutor> customTools = CustomToolBuilder.getInstance().getCustomTools();
+
+                StringBuilder result = new StringBuilder();
+                int callCount = 1;
+                boolean foundCustomCommand = false;
+
+                // Check for custom commands
+                for (Map.Entry<ToolSpecification, ToolExecutor> entry : customTools.entrySet()) {
+                    String triggerPhrase = entry.getKey().name();
+                    if (processedText.toLowerCase().contains(triggerPhrase.toLowerCase())) {
+                        // Execute the custom command
+                        entry.getValue().execute(null, null);
+                        result.append("Called ").append(callCount++).append(": ").append(triggerPhrase).append("()\n");
+                        foundCustomCommand = true;
+                    }
+                }
+
+                // If no custom command found, use the offline prediction model
+                if (!foundCustomCommand) {
+                    List<Map<String, Object>> predictions = predict.predict(List.of(processedText));
+
+                    for (Map<String, Object> prediction : predictions) {
+                        if (prediction.containsKey("error")) {
+                            continue;
+                        }
+
+                        String command = (String) prediction.get("command");
+                        Map<String, Object> parameters = (Map<String, Object>) prediction.get("parameters");
+
+                        // Execute the predicted command and log it
+                        String toolCall = executeAndLogPredictedCommand(command, parameters);
+                        if (!toolCall.isEmpty()) {
+                            result.append("Called ").append(callCount++).append(": ").append(toolCall).append("\n");
+                        }
+                    }
+                }
+
+                if (result.length() == 0) {
+                    return "No valid commands found in the text: " + text;
+                }
+
+                return result.toString().trim();
+            }
+
+            @Override
+            public String extractCommandFromJson(String json) {
+                Log.d(TAG, "Processing JSON command with offline extractor: " + json);
+
+                try {
+                    // Parse the JSON array similar to how CustomToolBuilder does it
+                    com.google.gson.JsonArray jsonArray = com.google.gson.JsonParser.parseString(json).getAsJsonArray();
+
+                    for (com.google.gson.JsonElement element : jsonArray) {
+                        com.google.gson.JsonObject commandObj = element.getAsJsonObject();
+                        String actionName = commandObj.get("actionName").getAsString();
+
+                        // Execute based on action name
+                        if ("takeoff".equals(actionName)) {
+                            DroneCommandExecutor.getInstance().takeoff();
+                        } else if ("land".equals(actionName)) {
+                            DroneCommandExecutor.getInstance().land();
+                        } else if ("move".equals(actionName)) {
+                            com.google.gson.JsonObject params = commandObj.getAsJsonObject("parameters");
+                            String direction = params.get("direction").getAsString();
+                            int cm = params.get("cm").getAsInt();
+
+                            MovementDirection movementDir = getMovementDirectionFromString(direction);
+                            DroneCommandExecutor.getInstance().move(movementDir, (short) cm);
+                        } else if ("rotate".equals(actionName)) {
+                            com.google.gson.JsonObject params = commandObj.getAsJsonObject("parameters");
+                            String direction = params.get("direction").getAsString();
+                            int degrees = params.get("degrees").getAsInt();
+
+                            TurnDirection turnDir = "cw".equals(direction) ? TurnDirection.RIGHT : TurnDirection.LEFT;
+                            DroneCommandExecutor.getInstance().rotate(turnDir, degrees);
+                        }
+                    }
+
+                    return "Custom command call successful";
+
+                } catch (Exception e) {
+                    Log.e(TAG, "Error parsing JSON command: " + e.getMessage());
+                    return "Error parsing JSON command: " + e.getMessage();
+                }
+            }
+        };
+    }
+
+    /**
+     * Helper method to execute predicted commands and return the tool call string
+     */
+    private String executeAndLogPredictedCommand(String command, Map<String, Object> parameters) {
+        try {
+            if (command.contains("takeoff")) {
+                DroneCommandExecutor.getInstance().takeoff();
+                return "takeoff()";
+            } else if (command.contains("land")) {
+                DroneCommandExecutor.getInstance().land();
+                return "land()";
+            } else if (command.contains("battery?")) {
+                DroneCommandExecutor.getInstance().getBattery();
+                return "getBattery()";
+            } else if (command.contains("speed?")) {
+                DroneCommandExecutor.getInstance().getSpeed();
+                return "getSpeed()";
+            } else if (command.contains("up") || command.contains("down") ||
+                    command.contains("forward") || command.contains("back") ||
+                    command.contains("left") || command.contains("right")) {
+
+                int distanceInt = (Integer) parameters.getOrDefault("distance", 20);
+                short distance = (short) distanceInt;
+                MovementDirection direction = getMovementDirection(command);
+
+                DroneCommandExecutor.getInstance().move(direction, distance);
+                return String.format("move(%s, %d)", direction.toString(), distance);
+
+            } else if (command.contains("cw") || command.contains("ccw")) {
+                int degrees = (int) parameters.getOrDefault("degrees", 90);
+                TurnDirection turnDirection = command.contains("cw") ? TurnDirection.RIGHT : TurnDirection.LEFT;
+
+                DroneCommandExecutor.getInstance().rotate(turnDirection, degrees);
+                return String.format("rotate(%s, %d)", turnDirection.toString(), degrees);
+            }
+
+            return "";
+        } catch (Exception e) {
+            Log.e(TAG, "Error executing predicted command: " + e.getMessage());
+            return "";
+        }
+    }
+
+    /**
+     * Helper method to convert string direction to MovementDirection enum
+     */
+    private MovementDirection getMovementDirectionFromString(String direction) {
+        switch (direction.toLowerCase()) {
+            case "up": return MovementDirection.UP;
+            case "down": return MovementDirection.DOWN;
+            case "forward": return MovementDirection.FORWARD;
+            case "backward":
+            case "back": return MovementDirection.BACKWARD;
+            case "left": return MovementDirection.LEFT;
+            case "right": return MovementDirection.RIGHT;
+            default: throw new IllegalArgumentException("Invalid movement direction: " + direction);
+        }
+    }
 
     @Override
     public void runCustomCommandFromJson(String jsonString) {
         // The offline model is not currently handling JSON commands directly, but we could extend it to do so.
-        Log.e(TAG, "Offline model does not support custom command from JSON yet.");
+        extractor.extractCommandFromJson(jsonString);
     }
 
     @Override
     public void updateCustomTools(String commandJson) {
-
+        CustomToolBuilder.getInstance().addCustomTools(commandJson);
+        createExtractor();
     }
 }
