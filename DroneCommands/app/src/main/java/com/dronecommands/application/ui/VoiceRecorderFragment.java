@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
 import com.dronecommands.R;
+import com.dronecommands.localization.LocalizationManager;
 import com.dronecommands.voice.VoiceRecorder;
 
 public final class VoiceRecorderFragment extends Fragment {
@@ -59,8 +61,10 @@ public final class VoiceRecorderFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        final var recordButton = view.findViewById(R.id.recording_start_button);
-        final var stopButton = view.findViewById(R.id.recording_stop_button);
+        final Button recordButton = view.findViewById(R.id.recording_start_button);
+        recordButton.setText(LocalizationManager.getString("record_start_btn"));
+        final Button stopButton = view.findViewById(R.id.recording_stop_button);
+        stopButton.setText(LocalizationManager.getString("record_stop_btn"));
         VoiceRecorder.Instance.init();
 
         recordButton.setOnClickListener(v -> {

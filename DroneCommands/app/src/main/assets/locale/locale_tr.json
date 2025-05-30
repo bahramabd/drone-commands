@@ -55,6 +55,8 @@
     "app_language_desc": "Çeşitli diller arasında geçiş yap",
     "en": "İngilizce",
     "tr": "Türkçe",
+    "ru": "Rusça",
+    "jp": "Japonca",
     "language_title": "Çevrilecek Dil",
     "language_desc": "Tanımlanacak metin dili",
     "model_title": "Çeviri Modeli",
@@ -88,11 +90,18 @@
   },
   "Buttons": {
     "connect_btn": "Bağlan",
-    "takeoff_btn": "Kaykış Yap",
+    "takeoff_btn": "Kalkış Yap",
     "land_btn": "İniş Yap",
     "video_enable_btn": "Video Aç",
     "get_battery_btn": "Batarya",
     "add_command_btn": "Komut Ekle",
-    "save_command_btn": "Komutu Kaydet"
+    "save_command_btn": "Komutu Kaydet",
+    "record_start_btn": "Ses Kaydını Başlat",
+    "record_stop_btn": "Ses Kaydını Bitir",
+    "voice_settings_btn": "Ses",
+    "video_settings_btn": "Video",
+    "custom_command_btn": "Özel Komutlar",
+    "search_btn": "Bul",
+    "settings_btn": "Ayarlar"
   }
 }

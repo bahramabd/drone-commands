@@ -27,10 +27,10 @@ public enum VoiceRecorder {
             "gladia", GLADIA
     ));
     public static final MultiChoice.Choice DETECT_LANGUAGE = new MultiChoice.Choice("Detect", "");
-    public static final MultiChoice.Choice TURKISH = new MultiChoice.Choice("Turkish", "");
-    public static final MultiChoice.Choice ENGLISH = new MultiChoice.Choice("English", "");
-    public static final MultiChoice.Choice RUSSIAN = new MultiChoice.Choice("Russian", "");
-    public static final MultiChoice.Choice JAPANESE = new MultiChoice.Choice("Japanese", "");
+    public static final MultiChoice.Choice TURKISH = new MultiChoice.Choice(LocalizationManager.getString("tr"), "");
+    public static final MultiChoice.Choice ENGLISH = new MultiChoice.Choice(LocalizationManager.getString("en"), "");
+    public static final MultiChoice.Choice RUSSIAN = new MultiChoice.Choice(LocalizationManager.getString("ru"), "");
+    public static final MultiChoice.Choice JAPANESE = new MultiChoice.Choice(LocalizationManager.getString("jp"), "");
     public static final TreeMap<String, MultiChoice.Choice> VOSK_LANGUAGES = new TreeMap<>(Map.of(
             "tr", TURKISH,
             "en", ENGLISH,

@@ -55,6 +55,8 @@
     "app_language_desc": "Choose between various languages",
     "en": "English",
     "tr": "Turkish",
+    "ru": "Russian",
+    "jp": "Japanese",
     "language_title": "Language",
     "language_desc": "The language to be recognized",
     "model_title": "Model",
@@ -93,6 +95,13 @@
     "video_enable_btn": "Enable Video",
     "get_battery_btn": "Get Battery",
     "add_command_btn": "Add Command",
-    "save_command_btn": "Save Command"
+    "save_command_btn": "Save Command",
+    "record_start_btn": "Start Recording",
+    "record_stop_btn": "Stop Recording",
+    "voice_settings_btn": "Voice",
+    "video_settings_btn": "Video",
+    "custom_command_btn": "Custom Commands",
+    "search_btn": "Search",
+    "settings_btn": "Settings"
   }
 }

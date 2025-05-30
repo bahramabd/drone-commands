@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,7 +31,8 @@ public class MainFragment extends Fragment {
         final var activity = Application.currentActivity.get();
         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
-        final var settingsButton = view.findViewById(R.id.settings_button);
+        final Button settingsButton = view.findViewById(R.id.settings_button);
+        settingsButton.setText(LocalizationManager.getString("settings_btn"));
         settingsButton.setOnClickListener(v ->
                 activity.getSupportFragmentManager()
                         .beginTransaction()

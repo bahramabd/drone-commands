@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -41,14 +42,16 @@ public class SettingsFragment extends Fragment {
         final var activity = Application.currentActivity.get();
         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
-        final var searchButton = view.findViewById(R.id.settings_search_button);
+        final Button searchButton = view.findViewById(R.id.settings_search_button);
+        searchButton.setText(LocalizationManager.getString("search_btn"));
         searchButton.setOnClickListener(v -> activity.getSupportFragmentManager()
                 .beginTransaction()
                 .remove(this)
                 .replace(R.id.main, new SearchFragment())
                 .addToBackStack(null)
                 .commit());
-        final var customCommandButton = view.findViewById(R.id.custom_command_button);
+        final Button customCommandButton = view.findViewById(R.id.custom_command_button);
+        customCommandButton.setText(LocalizationManager.getString("custom_command_btn"));
         customCommandButton.setOnClickListener(v -> activity.getSupportFragmentManager()
                 .beginTransaction()
                 .remove(this)
@@ -57,7 +60,8 @@ public class SettingsFragment extends Fragment {
                 .commit());
 
 
-        final var voiceSettingsButton = view.findViewById(R.id.voice_settings_button);
+        final Button voiceSettingsButton = view.findViewById(R.id.voice_settings_button);
+        voiceSettingsButton.setText(LocalizationManager.getString("voice_settings_btn"));
         voiceSettingsButton.setOnClickListener(v -> activity.getSupportFragmentManager()
                 .beginTransaction()
                 .remove(this)
@@ -65,7 +69,8 @@ public class SettingsFragment extends Fragment {
                 .addToBackStack(null)
                 .commit());
 
-        final var videoSettingsButton = view.findViewById(R.id.video_settings_button);
+        final Button videoSettingsButton = view.findViewById(R.id.video_settings_button);
+        videoSettingsButton.setText(LocalizationManager.getString("video_settings_btn"));
         videoSettingsButton.setOnClickListener(v -> activity.getSupportFragmentManager()
                 .beginTransaction()
                 .remove(this)
