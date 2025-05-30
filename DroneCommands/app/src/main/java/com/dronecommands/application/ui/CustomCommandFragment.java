@@ -15,11 +15,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.dronecommands.R;
+import com.dronecommands.application.Application;
 import com.dronecommands.customCommands.AddUserCommandActivity;
 import com.dronecommands.customCommands.CommandStorageManager;
 import com.dronecommands.customCommands.UserCommandListAdapter;
 import com.dronecommands.customCommands.UserDefinedCommand;
 import com.dronecommands.localization.LocalizationManager;
+import com.dronecommands.tutorial.Tutorial;
+import com.getkeepsafe.taptargetview.TapTarget;
+import com.getkeepsafe.taptargetview.TapTargetSequence;
 
 import java.util.Collections;
 import java.util.List;
@@ -60,6 +64,7 @@ public class CustomCommandFragment extends Fragment {
         }
 
         refreshCommands();
+        new CustomCommandTutorial().start();
     }
 
     @Override
@@ -75,10 +80,46 @@ public class CustomCommandFragment extends Fragment {
         if (commandListRecycler != null) {
             UserCommandListAdapter adapter = new UserCommandListAdapter(updatedList);
             commandListRecycler.setAdapter(adapter);
-            // new TestTutorial(requireActivity(), addCommandButton, commandListRecycler).start();
         }
     }
 
-    // burda tutorial yazılacak !!! a.b
+    public static class CustomCommandTutorial extends Tutorial {
+
+        private static boolean isTutorialShown = false;
+        int ADD_COMMAND_ID = R.id.addCommandButton;
+        String ADD_COMMAND_TITLE = LocalizationManager.getString("add_command_title");
+        String ADD_COMMAND_TEXT = LocalizationManager.getString("add_command_text");
+
+        private void start() {
+
+            if (!isTutorialShown) {
+
+                new TapTargetSequence(Application.currentActivity.get())
+                        .targets(
+                                customTarget(ADD_COMMAND_ID, ADD_COMMAND_TITLE, ADD_COMMAND_TEXT))
+
+                        .listener(new TapTargetSequence.Listener() {
+                            // This listener will tell us when interesting(tm) events happen in regards
+                            // to the sequence
+                            @Override
+                            public void onSequenceFinish() {
+                                isTutorialShown = true;
+                            }
+
+                            @Override
+                            public void onSequenceStep(TapTarget lastTarget, boolean targetClicked) {
+                                // Perform action for the current target
+                            }
+
+                            @Override
+                            public void onSequenceCanceled(TapTarget lastTarget) {
+                                // Boo
+                            }
+                        }).start();
+            }
+
+        }
+
+    }
 }
 

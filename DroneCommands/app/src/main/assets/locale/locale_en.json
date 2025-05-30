@@ -75,7 +75,9 @@
     "search_title": "All settings combined",
     "search_text": "Use the search feature to find your preferred setting.",
     "video_title": "Video",
-    "video_text": "Video related settings goes here (duh)"
+    "video_text": "Video related settings goes here (duh)",
+    "custom_command_title": "Your own commands",
+    "custom_command_text": "Click here to access custom command interface"
   },
   "CustomCommands": {
     "save_fail": "An error occured while saving.",
@@ -86,7 +88,9 @@
     "param_incons": "Please fill all parameters for: %s",
     "zero_action": "Please select at least one action.",
     "update_success": "Command updated!",
-    "save_success": "Command saved!"
+    "save_success": "Command saved!",
+    "add_command_title": "One last step",
+    "add_command_text": "Click here to create your command. Previous custom commands will be shown above."
   },
   "Buttons": {
     "connect_btn": "Connect",

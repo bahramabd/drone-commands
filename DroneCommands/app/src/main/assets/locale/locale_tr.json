@@ -75,7 +75,11 @@
     "search_title": "Tüm ayarlar ortak bir yerde",
     "search_text": "Arama özelliğini kullanarak istediğin ayara kolayca ulaşabilirsin.",
     "video_title": "Video",
-    "video_text": "Video ile alakalı ayarlar burada (inanılmaz)"
+    "video_text": "Video ile alakalı ayarlar burada (inanılmaz)",
+    "custom_command_title": "Sana özel komutlar",
+    "custom_command_text": "Buraya tıklayarak kendi komutlarını yaratabilirsin.",
+    "add_command_title": "Son bir adım daha",
+    "add_command_text": "Komut düzenleme ekranına geçmek için tıkla. Önceden oluşturduğun komutlar yukarıda belirecek"
   },
   "CustomCommands": {
     "save_fail": "Kayıt ederken bir hata oluştu.",

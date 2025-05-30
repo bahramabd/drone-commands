@@ -101,6 +101,10 @@ public class SettingsFragment extends Fragment {
         String VIDEO_SETTINGS_TITLE = LocalizationManager.getString("video_title");
         String VIDEO_SETTINGS_TEXT = LocalizationManager.getString("video_text");
 
+        int CUSTOM_COMMAND_ID = R.id.custom_command_button;
+        String CUSTOM_COMMAND_TITLE = LocalizationManager.getString("custom_command_title");
+        String CUSTOM_COMMAND_TEXT = LocalizationManager.getString("custom_command_text");
+
         private void start() {
 
             if (!isTutorialShown) {
@@ -109,7 +113,8 @@ public class SettingsFragment extends Fragment {
                         .targets(
                                 customTarget(SEARCH_SETTINGS_ID, SEARCH_SETTINGS_TITLE, SEARCH_SETTINGS_TEXT),
                                 customTarget(VOICE_SETTINGS_ID, VOICE_SETTINGS_TITLE, VOICE_SETTINGS_TEXT),
-                                customTarget(VIDEO_SETTINGS_ID, VIDEO_SETTINGS_TITLE, VIDEO_SETTINGS_TEXT))
+                                customTarget(VIDEO_SETTINGS_ID, VIDEO_SETTINGS_TITLE, VIDEO_SETTINGS_TEXT),
+                                customTarget(CUSTOM_COMMAND_ID, CUSTOM_COMMAND_TITLE, CUSTOM_COMMAND_TEXT))
 
                         .listener(new TapTargetSequence.Listener() {
                             // This listener will tell us when interesting(tm) events happen in regards
