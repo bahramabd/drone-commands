@@ -151,7 +151,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     void frame(ArrayList<RenderData> renderData, float offsetX, float offsetY, float width, float height, int border) {
         renderData.add(
                 new RenderData(
-                        offsetX, offsetY,
+                        offsetX, 1.0f - offsetY,
                         width, height,
                         0, 0,
                         1, 1,
@@ -166,7 +166,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         final var height = rect.bottom - rect.top;
         frame(
                 renderData,
-                rect.left / 960f, rect.top / 720f,
+                rect.left / 960f, rect.bottom / 720f,
                 width / 960f, height / 720f,
                 4
         );
