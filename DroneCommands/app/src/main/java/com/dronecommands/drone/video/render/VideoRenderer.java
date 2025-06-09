@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.RectF;
 import android.opengl.GLES30;
 import android.opengl.GLSurfaceView;
+import android.os.SystemClock;
 import android.util.Log;
 
 import com.dronecommands.algorithm.ObjectDetection;
@@ -13,6 +14,7 @@ import com.dronecommands.drone.video.VideoProvider;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Timer;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -29,6 +31,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
     long frameNumber = 0;
     ObjectDetection detector;
     int width, height;
+    Timer timer;
 
     public VideoRenderer(Context context, VideoProvider provider, VideoSurface surface) throws IOException {
         this.context = context;
@@ -84,6 +87,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
 
     @Override
     public void onDrawFrame(GL10 unused) {
+        var start = SystemClock.elapsedRealtime();
         final var frameData = provider.getFrame();
         if (frameData == null) {
             return;
@@ -103,6 +107,7 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
         screenQuad(renderData);
 
         final var detections = detector.detect(frameData);
+//        final var detections = new ArrayList<ObjectDetection.Result>();
         if (!detections.isEmpty()) {
             Log.d("Detection", "Detected " + detections.size() + " humans");
             final var detection = detections.get(0);
@@ -118,6 +123,8 @@ public final class VideoRenderer implements GLSurfaceView.Renderer {
 
         square.render(renderData);
         frameNumber += 1;
+        var end = SystemClock.elapsedRealtime();
+        Log.d("Render", String.valueOf(1000.0 / (end - start)));
     }
 
     public void start() {

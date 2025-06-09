@@ -1,7 +1,6 @@
 package com.dronecommands.drone.video;
 
 import android.graphics.Bitmap;
-import android.util.Log;
 
 import com.dronecommands.application.ui.VideoSurface;
 
@@ -44,7 +43,6 @@ public class GradientVideoProvider implements VideoProvider {
                 frames[activeFrame].setPixels(buffer, 0, width, 0, 0, width, height);
                 swapFrame(frames[activeFrame]);
                 surface.requestRender();
-                Log.d("Render", "Render requested");
             }
         }).start();
     }

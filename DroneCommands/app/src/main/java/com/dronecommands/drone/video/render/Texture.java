@@ -3,8 +3,7 @@ package com.dronecommands.drone.video.render;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.opengl.GLES30;
-
-import java.nio.IntBuffer;
+import android.opengl.GLUtils;
 
 public class Texture {
     final int texture;
@@ -65,19 +64,7 @@ public class Texture {
         }
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0);
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture);
-        final var pixels = new int[new_data.getWidth() * new_data.getHeight()];
-        new_data.getPixels(pixels, 0, width, 0, 0, width, height);
-        GLES30.glTexSubImage2D(
-                GLES30.GL_TEXTURE_2D,
-                0,
-                0,
-                0,
-                new_data.getWidth(),
-                new_data.getHeight(),
-                GLES30.GL_RGBA,
-                GLES30.GL_UNSIGNED_BYTE,
-                IntBuffer.wrap(pixels)
-        );
+        GLUtils.texSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, new_data);
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, 0);
     }
 }
