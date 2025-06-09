@@ -6,6 +6,7 @@ import android.util.AttributeSet;
 
 import com.dronecommands.drone.video.DroneVideoProvider;
 import com.dronecommands.drone.video.GradientVideoProvider;
+import com.dronecommands.drone.video.ImageVideoProvider;
 import com.dronecommands.drone.video.VideoProvider;
 import com.dronecommands.drone.video.render.VideoRenderer;
 
@@ -19,8 +20,9 @@ public final class VideoSurface extends GLSurfaceView {
 
         setEGLContextClientVersion(2);
         VideoProvider provider;
-        provider = new DroneVideoProvider(this);
         provider = new GradientVideoProvider(960, 720, this);
+        provider = new ImageVideoProvider(960, 720, this);
+        provider = new DroneVideoProvider(this);
 
         renderer = new VideoRenderer(context, provider, this);
         setRenderer(renderer);
