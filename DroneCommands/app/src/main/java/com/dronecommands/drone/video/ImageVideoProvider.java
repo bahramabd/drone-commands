@@ -14,7 +14,7 @@ public class ImageVideoProvider implements VideoProvider {
     VideoSurface surface;
 
     public ImageVideoProvider(int width, int height, VideoSurface surface) throws IOException {
-        var data = Application.getRawAsset(Application.currentActivity.get(), "mezuniyet.jpg");
+        var data = Application.getRawAsset(Application.currentActivity.get(), "test.jpg");
         image = BitmapFactory.decodeByteArray(data, 0, data.length);
         image = Bitmap.createScaledBitmap(image, width, height, true);
         Log.d("ImageBitmap", String.valueOf(image.getConfig()));
