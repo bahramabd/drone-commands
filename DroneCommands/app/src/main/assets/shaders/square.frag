@@ -20,7 +20,8 @@ vec4 text() {
     float signed_distance = color.r;
     float w = fwidth(signed_distance);
     float opacity = smoothstep(0.5f - w, 0.5 + w, signed_distance);
-    return vec4(1, 1, 1, opacity);
+    float text_color = smoothstep(0.0f, 1.0f, opacity - 0.1f);
+    return vec4(text_color, text_color, text_color, opacity);
 }
 
 vec4 screen() {
