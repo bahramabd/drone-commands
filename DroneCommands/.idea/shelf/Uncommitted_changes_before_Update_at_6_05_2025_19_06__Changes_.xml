@@ -1,0 +1,16 @@
+<changelist name="Uncommitted_changes_before_Update_at_6_05_2025_19_06_[Changes]" date="1746547563237" recycled="false" toDelete="true">
+  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_6_05_2025_19_06_[Changes]/shelved.patch" />
+  <option name="DESCRIPTION" value="Uncommitted changes before Update at 6.05.2025 19:06 [Changes]" />
+  <binary>
+    <option name="AFTER_PATH" value="models/build/.transforms/f240ab7fafe32054505caad2dfc7f1ee/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_6_05_2025_19_06_[Changes]/desugar_graph.bin" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="models/build/.transforms/f4aec234737bf8ed66707c6f7eb10913/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_6_05_2025_19_06_[Changes]/desugar_graph1.bin" />
+  </binary>
+  <binary>
+    <option name="AFTER_PATH" value="models/build/.transforms/29b39292adde9e1c4e17c3c4eb2c57cc/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin" />
+    <option name="SHELVED_PATH" value="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_6_05_2025_19_06_[Changes]/desugar_graph2.bin" />
+  </binary>
+</changelist>
