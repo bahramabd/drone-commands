@@ -13,3 +13,23 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local secrets
+.env
+EOF
